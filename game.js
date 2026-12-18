@@ -15,14 +15,14 @@ const STANDS=[
  ]},
  {id:'stw',name:'Star Platinum: The World',icon:'◷',color:'#8cb8ff',tag:'TIME CONTROL',skills:[
   {id:'starFinger2',name:'Star Finger: Impact',kind:'area2',range:3,desc:'Выбери угол области 2×2 в пределах 3 клеток от особой пешки. Все враги внутри области будут поражены.',fx:'time',label:'ОБЛАСТЬ 2×2'},
-  {id:'timeStop',name:'TIME STOP',kind:'freeze',blockedTypes:['q','r','b','n'],desc:'Остановка времени: на следующий ход соперник сможет двигать только пешки и короля. Если ходов не останется, эффект отменится.',fx:'time',label:'1 ХОД СОПЕРНИКА'}
+  {id:'timeStop',name:'TIME STOP',kind:'freeze',blockedTypes:['q','r','b','n'],desc:'Остановка времени: ты получаешь два шахматных хода подряд, а соперник ограничен пешками и королём на два своих хода.',fx:'time',label:'1 ХОД СОПЕРНИКА'}
  ]},
  {id:'world',name:'The World',icon:'⌛',color:'#f0c66f',tag:'DOMINANCE',skills:[
   {id:'timeSkip',name:'TIME SKIP',kind:'teleport',range:2,desc:'Перемести особую пешку на любую пустую клетку в радиусе 2 клеток.',fx:'gold',label:'РЫВОК 2'},
   {id:'worldTime',name:'WORLD TIME',kind:'freeze',blockedTypes:['q','r'],desc:'Сбивает темп соперника: ферзь и ладьи не могут ходить в его следующий ход. Эффект не блокирует все легальные ответы.',fx:'time',label:'БЛОК ФЕРЗЯ И ЛАДЕЙ'}
  ]},
  {id:'twoh',name:'The World Over Heaven',icon:'◇',color:'#f3edff',tag:'REALITY REWRITE',skills:[
-  {id:'heavenStop',name:'HEAVEN TIME STOP',kind:'freeze',blockedTypes:['q','r','b','n'],duration:3,desc:'Останавливает время: соперник ограничен пешками и королём на 3 своих хода.',fx:'heaven',label:'3 ХОДА СОПЕРНИКА'},
+  {id:'heavenStop',name:'HEAVEN TIME STOP',kind:'freeze',blockedTypes:['q','r','b','n'],duration:3,desc:'Три шахматных хода подряд для тебя; соперник ограничен пешками и королём на три своих хода.',fx:'heaven',label:'3 ХОДА СОПЕРНИКА'},
   {id:'heavenRestore',name:'HEAVEN RESTORE',kind:'revive',range:8,desc:'Верни последнюю фигуру, которую потеряла твоя сторона, на любую пустую клетку.',fx:'heaven',label:'ВОЗВРАТ ФИГУРЫ'}
  ]},
  {id:'crazy',name:'Crazy Diamond',icon:'✧',color:'#ff9bc6',tag:'RESTORATION',skills:[
