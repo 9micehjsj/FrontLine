@@ -343,6 +343,7 @@ function completeMove(from,to){
  if(!move){toast('Шахматный движок отклонил ход.');return;}
  if(window.JojoAudio)window.JojoAudio.play(move.captured?'capture':game.in_check()?'check':'move');
  if(move.captured){noteCapture({type:move.captured,color:other(side)},capSq);}
+ updateSheerTarget(side,from,to,move.captured?capSq:null);
  const hitHunter=effects.find(e=>e.type==='sheer'&&e.owner!==side&&e.haSquare===to);if(hitHunter)detonateSheer(hitHunter,to);
  const triggered=effects.filter(e=>e.type==='trap'&&e.owner!==side&&e.trapSquare===to);
  triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);detonateCells(e.owner,cells,'BOMB TRAP');});
@@ -417,6 +418,13 @@ function detonateCells(owner,cells,label){
  [...new Set(cells)].forEach(sq=>{const p=game.get(sq);if(p&&p.color!==owner&&p.type!=='k'){const piece=game.remove(sq);if(piece){removed.push(sq);noteCapture(piece,sq);}}});
  if(removed.length){syncEngineAfterBoardEdit();addMoveLog('✦ '+label,owner,'skill');playFx('bomb',removed,label);render();}
 }
+function updateSheerTarget(mover,from,to,capturedSquare){
+ effects.slice().forEach(h=>{
+  if(h.type!=='sheer'||h.owner===mover)return;
+  if(h.targetSquare===from)h.targetSquare=to;
+  else if(capturedSquare&&h.targetSquare===capturedSquare)detonateSheer(h,capturedSquare);
+ });
+}
 function advanceSheerHeart(owner){
  const hunter=effects.find(e=>e.type==='sheer'&&e.owner===owner);
  if(!hunter)return;
@@ -449,6 +457,7 @@ function aiTurn(){
  const side='b',capSq=captureSquare(m),move=game.move({from:m.from,to:m.to,promotion:'q'});
  if(window.JojoAudio)window.JojoAudio.play(move.captured?'capture':game.in_check()?'check':'move');
  if(move.captured)noteCapture({type:move.captured,color:'w'},capSq);
+ updateSheerTarget(side,m.from,m.to,move.captured?capSq:null);
  const hitHunter=effects.find(e=>e.type==='sheer'&&e.owner!=='b'&&e.haSquare===m.to);if(hitHunter)detonateSheer(hitHunter,m.to);
  const triggered=effects.filter(e=>e.type==='trap'&&e.owner!=='b'&&e.trapSquare===m.to);
  triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(m.to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);detonateCells(e.owner,cells,'BOMB TRAP');});
