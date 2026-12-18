@@ -100,25 +100,25 @@ button{font:inherit}button:focus-visible,[tabindex]:focus-visible{outline:2px so
 const $=id=>document.getElementById(id);
 const boardEl=$('board'),statusEl=$('status'),toastEl=$('toast'),movesEl=$('moves');
 if(typeof Chess==='undefined'){
- statusEl.textContent='Chess engine failed to load. Connect to the internet and refresh.';
+ statusEl.textContent='Не удалось загрузить шахматный движок. Проверь подключение к интернету и обнови страницу.';
  $('boardState').textContent='ENGINE NOT LOADED';$('abilityBtn').disabled=true;return;
 }
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
 const STANDS=[
- {id:'star',name:'Star Platinum',icon:'✦',color:'#9b8cff',tag:'PRECISION',ability:'ORA Guard',kind:'shield',target:'own',type:'DEFENCE',desc:'Choose one of your non-king pieces. It cannot be captured during the opponent’s next turn.'},
- {id:'stw',name:'Star Platinum: The World',icon:'◷',color:'#7e9eff',tag:'TIME CONTROL',ability:'Time Stop',kind:'noCapture',type:'TEMPO',desc:'The opponent cannot capture on their next turn. If that would leave them with no legal move, the restriction is cancelled.'},
- {id:'world',name:'The World',icon:'⌛',color:'#f0c66f',tag:'DOMINANCE',ability:'Clock Pressure',kind:'queenSeal',type:'CONTROL',desc:'The opponent’s queen cannot move on their next turn. The restriction breaks if no other legal reply exists.'},
- {id:'twoh',name:'The World Over Heaven',icon:'◇',color:'#f0f0ff',tag:'REALITY',ability:'Reality Rewrite',kind:'lockPiece',target:'enemy',type:'CONTROL',desc:'Select one enemy non-king piece. It is sealed and cannot move on the opponent’s next turn.'},
- {id:'crazy',name:'Crazy Diamond',icon:'✧',color:'#ff91bf',tag:'RESTORATION',ability:'Restoration',kind:'revive',type:'RECOVERY',desc:'If the opponent captures one of your pieces on their next turn, a pawn is restored on the first free square of your home rank.'},
- {id:'killer',name:'Killer Queen',icon:'◉',color:'#ff8a85',tag:'TRAP',ability:'Bites the Dust',kind:'blockSquare',target:'empty',type:'AREA CONTROL',desc:'Choose an empty square. The opponent cannot move onto it during their next turn.'},
- {id:'crimson',name:'King Crimson',icon:'⏳',color:'#dc8a9e',tag:'FORESIGHT',ability:'Epitaph',kind:'foresight',type:'INFORMATION',desc:'Reveal every legal destination available to the opponent on their next turn. It does not change move legality.'},
- {id:'hierophant',name:'Hierophant Green',icon:'❖',color:'#76d4b0',tag:'BARRIER',ability:'Emerald Net',kind:'blockFile',target:'file',type:'AREA CONTROL',desc:'Choose a file. The opponent cannot land on any square in that file during their next turn.'},
- {id:'gold',name:'Gold Experience',icon:'❋',color:'#e4c66d',tag:'LIFE FORCE',ability:'Life Giver',kind:'longShield',target:'pawn',type:'DEFENCE',desc:'Choose one of your pawns. It is protected from capture for the opponent’s next two turns.'},
- {id:'silver',name:'Silver Chariot',icon:'➶',color:'#a9c5e8',tag:'QUICK DRAW',ability:'Rapier Lock',kind:'lockType',type:'CONTROL',pieceType:'n',desc:'The opponent’s knights cannot move during their next turn. If no legal reply remains, the lock breaks.'},
- {id:'sticky',name:'Sticky Fingers',icon:'⌁',color:'#8ed5ea',tag:'ZIPPER',ability:'Zipper Seal',kind:'lockType',type:'CONTROL',pieceType:'r',desc:'The opponent’s rooks cannot move during their next turn. If no legal reply remains, the seal breaks.'}
+ {id:'star',name:'Star Platinum',icon:'✦',color:'#9b8cff',tag:'PRECISION',ability:'ORA Guard',kind:'shield',target:'own',type:'ЗАЩИТА',desc:'Выбери свою фигуру (кроме короля). Её нельзя будет взять в течение следующего хода соперника.'},
+ {id:'stw',name:'Star Platinum: The World',icon:'◷',color:'#7e9eff',tag:'TIME CONTROL',ability:'Time Stop',kind:'noCapture',type:'ТЕМП',desc:'На следующем ходу соперник не сможет брать фигуры. Если после ограничения не останется легальных ходов, эффект отменится.'},
+ {id:'world',name:'The World',icon:'⌛',color:'#f0c66f',tag:'DOMINANCE',ability:'Clock Pressure',kind:'queenSeal',type:'КОНТРОЛЬ',desc:'Ферзь соперника не сможет ходить в течение следующего хода. Если других легальных ответов не останется, ограничение снимется.'},
+ {id:'twoh',name:'The World Over Heaven',icon:'◇',color:'#f0f0ff',tag:'REALITY',ability:'Reality Rewrite',kind:'lockPiece',target:'enemy',type:'CONTROL',desc:'Выбери чужую фигуру (кроме короля). Она не сможет ходить в течение следующего хода соперника.'},
+ {id:'crazy',name:'Crazy Diamond',icon:'✧',color:'#ff91bf',tag:'RESTORATION',ability:'Restoration',kind:'revive',type:'ВОССТАНОВЛЕНИЕ',desc:'Если на следующем ходу соперник возьмёт твою фигуру, на первой свободной клетке твоей начальной горизонтали появится пешка.'},
+ {id:'killer',name:'Killer Queen',icon:'◉',color:'#ff8a85',tag:'TRAP',ability:'Bites the Dust',kind:'blockSquare',target:'empty',type:'КОНТРОЛЬ ЗОНЫ',desc:'Выбери пустую клетку. Соперник не сможет перейти на неё в течение следующего хода.'},
+ {id:'crimson',name:'King Crimson',icon:'⏳',color:'#dc8a9e',tag:'FORESIGHT',ability:'Epitaph',kind:'foresight',type:'ПРЕДВИДЕНИЕ',desc:'Покажи все клетки, на которые соперник сможет легально сходить следующим ходом. Правила ходов не меняются.'},
+ {id:'hierophant',name:'Hierophant Green',icon:'❖',color:'#76d4b0',tag:'BARRIER',ability:'Emerald Net',kind:'blockFile',target:'file',type:'AREA CONTROL',desc:'Выбери вертикаль. Соперник не сможет завершить ход ни на одной клетке этой вертикали в течение следующего хода.'},
+ {id:'gold',name:'Gold Experience',icon:'❋',color:'#e4c66d',tag:'LIFE FORCE',ability:'Life Giver',kind:'longShield',target:'pawn',type:'DEFENCE',desc:'Выбери свою пешку. Она будет защищена от взятия в течение двух следующих ходов соперника.'},
+ {id:'silver',name:'Silver Chariot',icon:'➶',color:'#a9c5e8',tag:'QUICK DRAW',ability:'Rapier Lock',kind:'lockType',type:'CONTROL',pieceType:'n',desc:'Кони соперника не смогут ходить в течение следующего хода. Если легальных ответов не останется, ограничение снимется.'},
+ {id:'sticky',name:'Sticky Fingers',icon:'⌁',color:'#8ed5ea',tag:'ZIPPER',ability:'Zipper Seal',kind:'lockType',type:'CONTROL',pieceType:'r',desc:'Ладьи соперника не смогут ходить в течение следующего хода. Если легальных ответов не останется, ограничение снимется.'}
 ];
 let game=new Chess(),mode='ai',flipped=false,busy=false,selected=null,legal=[],abilityTarget=null,effect=null;
-let standBySide={w:'star',b:'world'},standOwner='w',used={w:false,b:false},log=[],lastMove=null,coins=(()=>{try{return Number(localStorage.getItem('jojoCoins')||0)}catch(e){return 0}})(),awarded=false;
+let standBySide={w:'star',b:'world'},standOwner='w',used={w:false,b:false},log=[],lastMove=null,coins=(()=>{try{const n=Number(localStorage.getItem('jojoCoins')||0);return Number.isFinite(n)&&n>=0?n:0}catch(e){return 0}})(),awarded=false;
 let snapshots=[],annotations=[],markStart=null,toastTimer=null;
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const sideName=s=>s==='w'?'WHITE':'BLACK';
@@ -154,7 +154,7 @@ function setAbilityEffect(stand,extra={}){
  const owner=game.turn(),targetSide=opposite(owner);
  effect={type:stand.kind,owner,targetSide,name:stand.name,ability:stand.ability,...extra};
  used[owner]=true;abilityTarget=null;selected=null;legal=[];
- saveState();render();say(stand.ability+' activated. Now make your normal move.',true);notify(stand.ability+' activated — your turn continues.');
+ saveState();render();say('Способность '+stand.ability+' активирована. Теперь сделай обычный ход.',true);notify(stand.ability+' активирована — твой ход продолжается.');
 }
 function startAbility(){
  if(busy||game.game_over())return;
@@ -167,10 +167,10 @@ function startAbility(){
 }
 function chooseAbilityTarget(square){
  const side=game.turn(),p=game.get(square),cfg=abilityTarget,stand=cfg.stand;
- if(cfg.target==='own'&&(!p||p.color!==side||p.type==='k')){notify('Choose one of your own non-king pieces.');return}
- if(cfg.target==='pawn'&&(!p||p.color!==side||p.type!=='p')){notify('Choose one of your own pawns.');return}
- if(cfg.target==='enemy'&&(!p||p.color!==opposite(side)||p.type==='k')){notify('Choose one enemy non-king piece.');return}
- if(cfg.target==='empty'&&p){notify('Choose an empty square.');return}
+ if(cfg.target==='own'&&(!p||p.color!==side||p.type==='k')){notify('Выбери свою фигуру, кроме короля.');return}
+ if(cfg.target==='pawn'&&(!p||p.color!==side||p.type!=='p')){notify('Выбери свою пешку.');return}
+ if(cfg.target==='enemy'&&(!p||p.color!==opposite(side)||p.type==='k')){notify('Выбери чужую фигуру, кроме короля.');return}
+ if(cfg.target==='empty'&&p){notify('Эта клетка занята. Выбери пустую клетку.');return}
  const extra=cfg.target==='file'?{file:square[0]}:{square};
  setAbilityEffect(stand,extra);
 }
@@ -189,6 +189,7 @@ function playMove(from,to){
  const mover=game.turn();let move;
  try{move=game.move({from,to,promotion:'q'});}catch(e){move=null}
  if(!move){notify('Шахматный движок отклонил этот ход.');return;}
+ if(effect&&effect.owner===mover&&(effect.type==='shield'||effect.type==='longShield')&&effect.square===from)effect.square=to;
  log.push({san:move.san,side:mover,from,to});
  lastMove={from,to};selected=null;legal=[];abilityTarget=null;
  resolveEffectAfterMove(mover,move);
@@ -252,12 +253,12 @@ function finishGame(){
  busy=false;render();
  if(game.in_checkmate()){
   const winner=opposite(game.turn());
-  if(mode==='ai'&&winner==='w'&&!awarded){coins+=20;awarded=true;try{localStorage.setItem('jojoCoins',String(coins));}catch(e){}$('coins').textContent=coins;notify('Victory! +20 practice coins.');}
+  if(mode==='ai'&&winner==='w'&&!awarded){coins+=20;awarded=true;try{localStorage.setItem('jojoCoins',String(coins));}catch(e){}$('coins').textContent=coins;notify('Победа! +20 тренировочных монет.');}
   say((winner==='w'?'Белые':'Чёрные')+' победили матом.');
  }else say('Ничья. Партия завершена.');
 }
 function activateMode(next){
- mode=next;game.reset();log=[];effect=null;used={w:false,b:false};awarded=false;selected=null;legal=[];abilityTarget=null;busy=false;lastMove=null;annotations=[];markStart=null;standOwner='w';setInitialSnapshot();render();say(next==='ai'?'Новая партия против компьютера.':'Началась локальная партия на двоих.',true);
+ mode=next;if(next==='ai')standBySide.b='world';game.reset();log=[];effect=null;used={w:false,b:false};awarded=false;selected=null;legal=[];abilityTarget=null;busy=false;lastMove=null;annotations=[];markStart=null;standOwner='w';setInitialSnapshot();render();say(next==='ai'?'Новая партия против компьютера.':'Началась локальная партия на двоих.',true);
 }
 function resetGame(){activateMode(mode);}
 function undo(){
@@ -339,14 +340,14 @@ function render(){
  renderBoard();renderMoves();renderStandCards();renderAbility();
  $('coins').textContent=coins;
  $('blackName').textContent=mode==='ai'?'COMPUTER':'ИГРОК 2';$('whiteName').textContent=mode==='ai'?'YOU':'ИГРОК 1';
- $('blackStand').textContent=(mode==='ai'?standFor('b').name:standFor('b').name)+' · '+(used.b?'USED':'READY');
- $('whiteStand').textContent=standFor('w').name+' · '+(used.w?'USED':'READY');
- $('blackTurn').textContent=game.turn()==='b'?'ACTIVE':'WAITING';$('blackTurn').classList.toggle('active',game.turn()==='b');
- $('whiteTurn').textContent=game.turn()==='w'?'ACTIVE':'WAITING';$('whiteTurn').classList.toggle('active',game.turn()==='w');
+ $('blackStand').textContent=(mode==='ai'?standFor('b').name:standFor('b').name)+' · '+(used.b?'ИСПОЛЬЗОВАНО':'ГОТОВ');
+ $('whiteStand').textContent=standFor('w').name+' · '+(used.w?'ИСПОЛЬЗОВАНО':'ГОТОВ');
+ $('blackTurn').textContent=game.turn()==='b'?'ХОД ЧЁРНЫХ':'ОЖИДАНИЕ';$('blackTurn').classList.toggle('active',game.turn()==='b');
+ $('whiteTurn').textContent=game.turn()==='w'?'ХОД БЕЛЫХ':'ОЖИДАНИЕ';$('whiteTurn').classList.toggle('active',game.turn()==='w');
  $('boardState').textContent=game.in_check()?'CHECK — KING IN DANGER':game.game_over()?'MATCH FINISHED':'STANDARD CHESS RULES';
  $('aiTab').classList.toggle('active',mode==='ai');$('localTab').classList.toggle('active',mode==='local');
  $('seatSwitch').style.display=mode==='local'?'flex':'none';
- $('undo').disabled=busy||snapshots.length<2;
+ $('undo').disabled=busy||game.game_over()||snapshots.length<2;
  $('abilityBtn').disabled=$('abilityBtn').disabled||busy||game.game_over();
 }
 $('newGame').addEventListener('click',resetGame);$('undo').addEventListener('click',undo);
