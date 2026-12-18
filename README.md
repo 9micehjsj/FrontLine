@@ -1,45 +1,57 @@
-# JOJO Chess — Битва стендов
+# JOJO Chess — Stand Battle 2.0
 
-Браузерная шахматная игра по мотивам JoJo с оригинальной системой способностей стендов.
+A JoJo-inspired browser chess prototype with a Stand Pawn, two signature abilities for every Stand, animated effects, and configurable ELO presets.
 
-## Как запустить
+## Run
 
-Открой [index.html](./index.html) в современном браузере. Шахматный движок chess.js загружается с cdnjs, поэтому для игры требуется подключение к интернету.
+Open [index.html](./index.html) in a modern browser. The chess rules engine is loaded from cdnjs; an internet connection is required. The main gameplay code is in [game.js](./game.js).
 
-## Режимы игры
+## Game modes
 
-- **С компьютером** — игра белыми против простого компьютерного соперника.
-- **Локальная дуэль** — два игрока ходят по очереди на одном устройстве.
+- **С компьютером** — play White against a configurable computer opponent.
+- **На одном устройстве** — local two-player mode. Each player can select a Stand before the first move.
 
-## Стенды и способности
+## Stand Pawn
 
-У каждого стенда один заряд способности на партию. Активация способности не заменяет обычный шахматный ход. Эффекты обычно действуют один ход соперника; ограничение автоматически снимается, если иначе у него не останется легального хода.
+Each side has exactly one marked Stand Pawn at the start of a match (White: e2, Black: e7). Its glowing sigil follows that piece as it moves. The other pawns keep their regular appearance. Stand abilities are cast from the current square of this marked piece. If it is captured, the Stand loses its anchor and cannot cast abilities.
 
-| Стенд | Способность | Эффект |
+## Stand roster and abilities
+
+Every Stand has two abilities. Each ability has one charge per match, and only one ability can be cast during a player's turn. Casting an ability does not spend the normal chess move. Abilities cannot target a king, and a damaging ability is cancelled if it would leave the caster's own king in check.
+
+| Stand | Ability 1 | Ability 2 |
 |---|---|---|
-| Star Platinum | ORA Guard | Защищает выбранную свою фигуру (кроме короля) от взятия на следующий ход соперника. |
-| Star Platinum: The World | Time Stop | Запрещает сопернику брать фигуры на следующий ход. |
-| The World | Clock Pressure | Блокирует перемещение ферзя соперника на один ход. |
-| The World Over Heaven | Reality Rewrite | Блокирует выбранную фигуру соперника на один ход. |
-| Crazy Diamond | Restoration | Если соперник возьмёт фигуру на следующем ходу, восстанавливает пешку на первой свободной клетке своей начальной горизонтали. |
-| Killer Queen | Bites the Dust | Закрывает выбранную пустую клетку на следующий ход соперника. |
-| King Crimson | Epitaph | Показывает все легальные клетки назначения соперника на его следующий ход. |
-| Hierophant Green | Emerald Net | Закрывает выбранную вертикаль для перемещения соперника на один ход. |
-| Gold Experience | Life Giver | Защищает выбранную пешку от взятия в течение двух следующих ходов соперника. |
-| Silver Chariot | Rapier Lock | Запрещает коням соперника ходить на один ход. |
-| Sticky Fingers | Zipper Seal | Запрещает ладьям соперника ходить на один ход. |
+| Star Platinum | **Star Finger** — remove one enemy piece within a 3-square radius. | **ORA ORA BARRAGE** — hit the three squares directly in front of the Stand Pawn. |
+| Star Platinum: The World | **Star Finger: Impact** — hit a selected 2×2 area within range. | **Time Stop** — temporarily restricts the opponent to pawn and king moves. |
+| The World | **MUDA Finger** — strike one enemy piece within 2 squares. | **World Time** — temporarily locks the opponent's queen and rooks. |
+| The World Over Heaven | **Reality Rewrite** — remove one enemy piece within 4 squares. | **Heaven Ascended** — dash the Stand Pawn up to 3 squares and protect it for one opponent turn. |
+| Crazy Diamond | **Restoration** — revive the last friendly piece lost on an adjacent empty square. | **Crazy Pulse** — protect friendly pieces within 2 squares for one opponent turn. |
+| Killer Queen | **Bomb Tag** — lock one enemy piece for its next turn. | **Sheer Heart Attack** — strike a selected 3×3 area. |
+| King Crimson | **Epitaph** — reveal the opponent's available destination squares for the next turn. | **Time Erase** — move the Stand Pawn to an empty square within 2 squares. |
+| Hierophant Green | **Emerald Splash** — hit the first enemy piece on a clear rank, file, or diagonal line. | **Emerald Barrier** — protect nearby friendly pieces for one opponent turn. |
+| Gold Experience | **Life Giver** — create one friendly pawn on an adjacent empty square (maximum eight pawns). | **Golden Guard** — protect nearby friendly pieces for one opponent turn. |
+| Silver Chariot | **Rapier Thrust** — strike the first enemy piece on a clear line. | **Armor Release** — dash the Stand Pawn and protect it for one opponent turn. |
+| Sticky Fingers | **Zipper Pull** — pull an enemy piece one square toward the Stand Pawn along a clear line. | **Zipper Seal** — block one file for the opponent's next turn. |
 
-## Что уже реализовано
+A restriction is cancelled if it would leave the affected player with no legal move. King safety is checked after direct piece removals, creation, revival, and repositioning.
 
-- Легальные шахматные ходы на базе chess.js: шах, мат, рокировка и превращение пешки.
-- Ходы кликом и перетаскиванием.
-- Подсветка возможных ходов и последнего хода.
-- История партии, отмена хода и переворот доски.
-- Стрелки и круги правой кнопкой мыши.
-- Счётчик монет, сохраняемый в браузере.
-- Адаптивный тёмный интерфейс в едином стиле.
-- GitHub Actions проверяет синтаксис встроенного JavaScript при push и pull request в main.
+## ELO settings
 
-## Ограничения текущей версии
+- The local player can select a starting ELO preset.
+- The computer has a separate ELO difficulty preset.
+- After a completed game against the computer, the local rating updates using an Elo-style expected-score formula.
+- Bot ELO is an approximate difficulty control, not a measured tournament rating or online matchmaking rank.
 
-Это **прототип**, а не готовый онлайн-сервис. Компьютер использует простой алгоритм выбора ходов и не является Stockfish. Онлайн-матчмейкинг, аккаунты, облачные сохранения, рейтинговый ELO, магазин и синхронизация прогресса между устройствами пока не реализованы. Стенды показаны оригинальными абстрактными эмблемами, а не официальными иллюстрациями персонажей.
+## Other features
+
+- Standard chess rules through chess.js: legal moves, check, checkmate, castling, en passant and promotion.
+- Click-to-move and drag-and-drop.
+- Legal move highlights, move history, undo and board flip.
+- Right-click arrows and circles.
+- Local coin counter.
+- Stand-specific color effects, target highlighting, impact animations and a unified responsive interface.
+- GitHub Actions checks JavaScript syntax on pushes and pull requests.
+
+## Limitations
+
+This is a prototype, not a finished online chess service. The computer uses a lightweight move-selection heuristic, not Stockfish. Online matchmaking, accounts, cloud saves, official ranked ELO, a real store and cross-device progression are not implemented. Stand artwork currently uses original abstract emblems rather than official character illustrations.
