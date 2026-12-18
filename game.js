@@ -76,6 +76,7 @@ function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('sho
 function status(msg,kind){const el=$('status');el.textContent=msg;el.className='status '+(kind||'');}
 function saveSnapshot(){snapshots.push({fen:game.fen(),mode,flipped,standBySide:deep(standBySide),standPawn:deep(standPawn),used:deep(used),abilityUsedTurn:deep(abilityUsedTurn),effects:deep(effects),capturedPieces:deep(capturedPieces),log:deep(log),lastMove:deep(lastMove),plyCount,playerElo,awarded,ratingApplied});if(snapshots.length>120)snapshots.shift();}
 function restoreSnapshot(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;standBySide=deep(s.standBySide);standPawn=deep(s.standPawn);used=deep(s.used);abilityUsedTurn=deep(s.abilityUsedTurn);effects=deep(s.effects);capturedPieces=deep(s.capturedPieces);log=deep(s.log);lastMove=deep(s.lastMove);plyCount=s.plyCount;playerElo=s.playerElo;awarded=s.awarded;ratingApplied=s.ratingApplied;selected=null;legal=[];aiming=null;busy=false;render();status('Последнее действие отменено.','ok');}
+function syncEngineAfterBoardEdit(){const fen=game.fen();if(!game.load(fen))throw new Error('Unable to reload edited chess position: '+fen);}
 function baseMoves(){return game.moves({verbose:true});}
 function captureSquare(m){return String(m.flags||'').includes('e')?m.to[0]+m.from[1]:m.to;}
 function moveAllowedByEffect(m,e){
@@ -220,8 +221,9 @@ function captureBySkill(side,skill,targets){
  if(!valid.length){toast('В зоне способности нет подходящих фигур.');return false;}
  const before=deep(capturedPieces),oldPawn=deep(standPawn),removed=[];
  valid.forEach(s=>{const p=game.remove(s);if(p){removed.push({square:s,piece:deep(p)});noteCapture(p,s);}});
+ syncEngineAfterBoardEdit();
  if(game.in_check()){
-  removed.forEach(x=>game.put(x.piece,x.square));capturedPieces=before;standPawn=oldPawn;
+  removed.forEach(x=>game.put(x.piece,x.square));syncEngineAfterBoardEdit();capturedPieces=before;standPawn=oldPawn;
   toast('Нельзя: после способности твой король останется под шахом.');return false;
  }
  confirmSkill(side,activeSlot(skill),skill,valid);return true;
@@ -249,15 +251,17 @@ function activateTargetedSkill(side,slot,skill,target){
  if(skill.kind==='pull'){
   const ln=lineInfo(anchor,target),step=ln?ln.cells[0]:null;
   if(!step||game.get(step)){toast('Невозможно подтянуть фигуру: клетка рядом со стендом занята.');return false;}
-  const piece=game.remove(target);if(!piece||!game.put(piece,step)){if(piece)game.put(piece,target);toast('На выбранную клетку нельзя переместить эту фигуру.');return false;}
-  if(game.in_check()){game.remove(step);game.put(piece,target);toast('Такое перемещение оставит короля под шахом.');return false;}
+  const piece=game.remove(target);if(!piece||!game.put(piece,step)){if(piece)game.put(piece,target);syncEngineAfterBoardEdit();toast('На выбранную клетку нельзя переместить эту фигуру.');return false;}
+  syncEngineAfterBoardEdit();
+  if(game.in_check()){game.remove(step);game.put(piece,target);syncEngineAfterBoardEdit();toast('Такое перемещение оставит короля под шахом.');return false;}
   if(standPawn[enemy]===target)standPawn[enemy]=step;
   capturedPieces[enemy]=capturedPieces[enemy]||[];
   confirmSkill(side,slot,skill,[target,step]);return true;
  }
  if(skill.kind==='teleport'||skill.kind==='dashShield'){
-  const piece=game.remove(anchor);if(!piece||!game.put(piece,target)){if(piece)game.put(piece,anchor);return false;}
-  if(game.in_check()){game.remove(target);game.put(piece,anchor);toast('Рывок оставит короля под шахом.');return false;}
+  const piece=game.remove(anchor);if(!piece||!game.put(piece,target)){if(piece)game.put(piece,anchor);syncEngineAfterBoardEdit();return false;}
+  syncEngineAfterBoardEdit();
+  if(game.in_check()){game.remove(target);game.put(piece,anchor);syncEngineAfterBoardEdit();toast('Рывок оставит короля под шахом.');return false;}
   standPawn[side]=target;
   if(skill.kind==='dashShield')effectAdd({owner:side,targetSide:enemy,remaining:1,ability:skill.name,fx:skill.fx,protectedSquares:[target]});
   confirmSkill(side,slot,skill,[anchor,target]);return true;
@@ -265,13 +269,15 @@ function activateTargetedSkill(side,slot,skill,target){
  if(skill.kind==='revive'){
   const list=capturedPieces[side],record=list.pop();if(!record)return false;
   if(!game.put(record.piece,target)){list.push(record);toast('Эту фигуру нельзя восстановить на выбранной клетке.');return false;}
-  if(game.in_check()){game.remove(target);list.push(record);toast('Восстановление оставит короля под шахом.');return false;}
+  syncEngineAfterBoardEdit();
+  if(game.in_check()){game.remove(target);syncEngineAfterBoardEdit();list.push(record);toast('Восстановление оставит короля под шахом.');return false;}
   if(record.isStand)standPawn[side]=target;
   confirmSkill(side,slot,skill,[target]);return true;
  }
  if(skill.kind==='createPawn'){
   if(!game.put({type:'p',color:side},target))return false;
-  if(game.in_check()){game.remove(target);toast('Создание пешки оставит короля под шахом.');return false;}
+  syncEngineAfterBoardEdit();
+  if(game.in_check()){game.remove(target);syncEngineAfterBoardEdit();toast('Создание пешки оставит короля под шахом.');return false;}
   confirmSkill(side,slot,skill,[target]);return true;
  }
  if(skill.kind==='protect'){
