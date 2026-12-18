@@ -118,7 +118,7 @@ const STANDS=[
  {id:'sticky',name:'Sticky Fingers',icon:'⌁',color:'#8ed5ea',tag:'ZIPPER',ability:'Zipper Seal',kind:'lockType',type:'CONTROL',pieceType:'r',desc:'The opponent’s rooks cannot move during their next turn. If no legal reply remains, the seal breaks.'}
 ];
 let game=new Chess(),mode='ai',flipped=false,busy=false,selected=null,legal=[],abilityTarget=null,effect=null;
-let standBySide={w:'star',b:'world'},standOwner='w',used={w:false,b:false},log=[],lastMove=null,coins=Number(localStorage.getItem('jojoCoins')||0),awarded=false;
+let standBySide={w:'star',b:'world'},standOwner='w',used={w:false,b:false},log=[],lastMove=null,coins=(()=>{try{return Number(localStorage.getItem('jojoCoins')||0)}catch(e){return 0}})(),awarded=false;
 let snapshots=[],annotations=[],markStart=null,toastTimer=null;
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 const sideName=s=>s==='w'?'WHITE':'BLACK';
@@ -132,17 +132,18 @@ function restoreState(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;used=clo
 function setInitialSnapshot(){snapshots=[captureState()]}
 function getPieceValue(t){return ({p:1,n:3,b:3,r:5,q:9,k:100})[t]||0}
 function allMoves(){return game.moves({verbose:true})}
+function capturedSquare(m){return String(m.flags||'').includes('e')?m.to[0]+m.from[1]:m.to;}
 function filteredMoves(){
  const all=allMoves();if(!effect||effect.targetSide!==game.turn()||effect.type==='foresight')return all;
  const filtered=all.filter(m=>{
-  if(effect.type==='shield')return !(m.to===effect.square&&m.captured);
+  if(effect.type==='shield')return !(capturedSquare(m)===effect.square&&m.captured);
   if(effect.type==='noCapture')return !m.captured;
   if(effect.type==='queenSeal')return (game.get(m.from)||{}).type!=='q';
   if(effect.type==='lockPiece')return m.from!==effect.square;
   if(effect.type==='blockSquare')return m.to!==effect.square;
   if(effect.type==='blockFile')return m.to[0]!==effect.file;
   if(effect.type==='lockType')return (game.get(m.from)||{}).type!==effect.pieceType;
-  if(effect.type==='longShield')return !(m.to===effect.square&&m.captured);
+  if(effect.type==='longShield')return !(capturedSquare(m)===effect.square&&m.captured);
   return true;
  });
  if(filtered.length===0){const name=effect.name;effect=null;notify(name+' breaks: no legal reply would remain.');return all;}
@@ -223,20 +224,17 @@ function scoreMove(m){
  return score+Math.random()*.7;
 }
 function maybeAiAbility(){
- if(used.b||!effect){
-  const stand=standFor('b');
-  if(!used.b&&stand.kind==='noCapture'){
-   const captures=allMoves().filter(m=>m.captured);
-   if(captures.length&&!game.in_check()){effect={type:'noCapture',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Computer activated '+stand.ability+'. Your captures are sealed for this turn.');}
-  }
- }
+ const stand=standFor('b');
+ if(used.b||effect||stand.kind!=='noCapture')return;
+ const captures=allMoves().filter(m=>m.captured);
+ if(captures.length&&!game.in_check()){effect={type:'noCapture',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Computer activated '+stand.ability+'. Your captures are sealed for this turn.');}
 }
 function aiMove(){
  if(mode!=='ai'||game.turn()!=='b'){busy=false;return;}
  let moves=filteredMoves();if(!moves.length)moves=allMoves();
  if(!moves.length){busy=false;finishGame();return;}
  moves.sort((a,b)=>scoreMove(b)-scoreMove(a));
- const top=moves.slice(0,Math.min(3,moves.length)),m=top[Math.floor(Math.random()*top.length)];
+ const ranked=moves.map(move=>({move,score:scoreMove(move)})).sort((a,b)=>b.score-a.score);const top=ranked.slice(0,Math.min(3,ranked.length)).map(x=>x.move),m=top[Math.floor(Math.random()*top.length)];
  const mover=game.turn(),move=game.move({from:m.from,to:m.to,promotion:'q'});
  log.push({san:move.san,side:mover,from:m.from,to:m.to});lastMove={from:m.from,to:m.to};
  resolveEffectAfterMove(mover,move);
@@ -249,7 +247,7 @@ function finishGame(){
  busy=false;render();
  if(game.in_checkmate()){
   const winner=opposite(game.turn());
-  if(mode==='ai'&&winner==='w'&&!awarded){coins+=20;awarded=true;localStorage.setItem('jojoCoins',String(coins));$('coins').textContent=coins;notify('Victory! +20 practice coins.');}
+  if(mode==='ai'&&winner==='w'&&!awarded){coins+=20;awarded=true;try{localStorage.setItem('jojoCoins',String(coins));}catch(e){}$('coins').textContent=coins;notify('Victory! +20 practice coins.');}
   say(sideName(winner)+' wins by checkmate.');
  }else say('Draw — the match is over.');
 }
@@ -327,7 +325,7 @@ function renderBoard(){
   if((c===0)||(r===7)){const co=document.createElement('span');co.className='coord';co.textContent=c===0?rank:'abcdefgh'[fileIndex];el.append(co);}
   el.addEventListener('click',()=>onSquare(s));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSquare(s);}});
   el.addEventListener('dragover',e=>e.preventDefault());el.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer){const from=e.dataTransfer.getData('text/plain');if(from)playMove(from,s);}});
-  if(p&&p.color===game.turn()&&!(mode==='ai'&&p.color==='b')){el.draggable=true;el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',s);selectSquare(s);});}
+  if(p&&p.color===game.turn()&&!(mode==='ai'&&p.color==='b')){el.draggable=true;el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',s);selected=s;legal=filteredMoves().filter(m=>m.from===s);});}
   boardEl.append(el);
  }
  renderAnnotations();
