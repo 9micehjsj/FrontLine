@@ -58,7 +58,7 @@ const game=new Chess();
 let mode='ai',busy=false,flipped=false,selected=null,legal=[],aiming=null,standOwner='w';
 let standBySide={w:'star',b:'world'},standPawn={w:'e2',b:'e7'};
 let used={w:{},b:{}},cooldowns={w:{},b:{}},abilityUsedTurn={w:false,b:false},bonusMoves={w:0,b:0},effects=[];
-let capturedPieces={w:[],b:[]},log=[],lastMove=null,plyCount=0,heavenCharge={w:0,b:0},ultimateWinner=null,awarded=false,ratingApplied=false;
+let capturedPieces={w:[],b:[]},reviveChoice={w:null,b:null},log=[],lastMove=null,plyCount=0,heavenCharge={w:0,b:0},ultimateWinner=null,awarded=false,ratingApplied=false;
 let playerElo=readNumber('jojoPlayerElo',500),aiElo=readNumber('jojoAiElo',900);
 let snapshots=[],annotations=[],markStart=null,toastTimer=null;
 function readNumber(key,fallback){try{const n=Number(localStorage.getItem(key));return Number.isFinite(n)&&n>=100?n:fallback;}catch(e){return fallback;}}
@@ -282,7 +282,7 @@ function activateTargetedSkill(side,slot,skill,target){
   confirmSkill(side,slot,skill,[anchor,target]);return true;
  }
  if(skill.kind==='revive'){
-  const list=capturedPieces[side],record=list.pop();if(!record)return false;
+  const list=capturedPieces[side],choice=standFor(side).id==='twoh'?reviveChoice[side]:null,record=list.splice(choice==null?list.length-1:choice,1)[0];reviveChoice[side]=null;if(!record)return false;
   if(!game.put(record.piece,target)){list.push(record);toast('Эту фигуру нельзя восстановить на выбранной клетке.');return false;}
   syncEngineAfterBoardEdit();
   if(game.in_check()){game.remove(target);syncEngineAfterBoardEdit();list.push(record);toast('Восстановление оставит короля под шахом.');return false;}
@@ -317,6 +317,14 @@ function activateSkill(slot){
  const side=game.turn(),skill=getSkill(side,slot);
  if(!canUseSkill(side,slot)){toast(!pawnAnchor(side)?'Особая пешка потеряна — стенд не может проявиться.':abilityUsedTurn[side]?'В этом ходу способность уже применена.':'Эта способность уже использована.');return;}
  if(!skillReady(side,skill)){toast('Сейчас для этой способности нет подходящих целей.');return;}
+ if(skill.kind==='revive'&&standFor(side).id==='twoh'){
+  const list=capturedPieces[side],names={p:'Пешка',n:'Конь',b:'Слон',r:'Ладья',q:'Ферзь'};
+  const menu=list.map((x,i)=>(i+1)+'. '+(names[x.piece.type]||x.piece.type.toUpperCase())).join('\n');
+  const answer=window.prompt('Какую фигуру вернуть? Введи номер:\n'+menu,String(list.length));
+  if(answer===null)return;
+  const index=Number(answer)-1;if(!Number.isInteger(index)||index<0||index>=list.length){toast('Неверный номер фигуры.');return;}
+  reviveChoice[side]=index;
+ }
  if(aiming){aiming=null;render();status('Выбор цели отменён.');return;}
  if(['cone','freeze','reveal','zoneShield'].includes(skill.kind)){
   if(skill.kind==='cone'){
