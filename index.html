@@ -38,7 +38,7 @@ button{font:inherit}button:focus-visible,[tabindex]:focus-visible{outline:2px so
 <body>
 <header class="topbar">
  <div class="brand"><div class="brand-mark">✦</div><div>JOJO <span>CHESS</span></div></div>
- <div class="topright"><div class="beta">STAND BATTLE · BETA</div><div class="coin">✧ <b id="coins">0</b> МОНЕТЫ</div></div>
+ <div class="topright"><div class="beta">БИТВА СТЕНДОВ · БЕТА</div><div class="coin">✧ <b id="coins">0</b> МОНЕТЫ</div></div>
 </header>
 <main class="layout">
 <section class="play-area">
@@ -121,7 +121,7 @@ let game=new Chess(),mode='ai',flipped=false,busy=false,selected=null,legal=[],a
 let standBySide={w:'star',b:'world'},standOwner='w',used={w:false,b:false},log=[],lastMove=null,coins=(()=>{try{const n=Number(localStorage.getItem('jojoCoins')||0);return Number.isFinite(n)&&n>=0?n:0}catch(e){return 0}})(),awarded=false;
 let snapshots=[],annotations=[],markStart=null,toastTimer=null;
 const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
-const sideName=s=>s==='w'?'WHITE':'BLACK';
+const sideName=s=>s==='w'?'белых':'чёрных';
 const opposite=s=>s==='w'?'b':'w';
 const standFor=s=>STANDS.find(x=>x.id===standBySide[s])||STANDS[0];
 function notify(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2400)}
@@ -146,7 +146,7 @@ function filteredMoves(){
   if(effect.type==='longShield')return !(capturedSquare(m)===effect.square&&m.captured);
   return true;
  });
- if(filtered.length===0){const name=effect.name;effect=null;notify(name+' breaks: no legal reply would remain.');return all;}
+ if(filtered.length===0){const name=effect.name;effect=null;notify(name+' отменена: иначе у соперника не осталось бы легальных ходов.');return all;}
  return filtered;
 }
 function targetPrompt(){if(!abilityTarget)return '';return abilityTarget.target==='own'?'Выбери свою фигуру (кроме короля).':abilityTarget.target==='pawn'?'Выбери свою пешку.':abilityTarget.target==='enemy'?'Выбери чужую фигуру (кроме короля).':abilityTarget.target==='empty'?'Выбери пустую клетку.':'Выбери клетку в вертикали, которую нужно закрыть.'}
@@ -161,7 +161,7 @@ function startAbility(){
  const side=game.turn(),stand=standFor(side);
  if(mode==='ai'&&side==='b'){notify('Чёрным стендом управляет компьютер.');return;}
  if(used[side]){notify('Этот стенд уже использовал способность.');return;}
- if(abilityTarget){abilityTarget=null;render();say('Ability selection cancelled.');return;}
+ if(abilityTarget){abilityTarget=null;render();say('Выбор способности отменён.');return;}
  if(stand.target){abilityTarget={stand,target:stand.target};selected=null;legal=[];render();say(targetPrompt());return;}
  setAbilityEffect(stand);
 }
@@ -201,8 +201,8 @@ function resolveEffectAfterMove(mover,move){
   if(move.captured){
    const color=effect.owner,rank=color==='w'?'2':'7';let placed=null;
    for(const f of 'abcdefgh'){const sq=f+rank;if(!game.get(sq)&&game.put({type:'p',color},sq)){placed=sq;break;}}
-   if(placed){log.push({san:'✧ Restored pawn on '+placed,side:color,system:true});notify('Crazy Diamond restored a pawn on '+placed+'.');}
-   else notify('Crazy Diamond could not find an empty home square.');
+   if(placed){log.push({san:'✧ Restored pawn on '+placed,side:color,system:true});notify('Crazy Diamond восстановил пешку на '+placed+'.');}
+   else notify('Crazy Diamond не нашёл свободную клетку на начальной горизонтали.');
   }
   effect=null;return;
  }
@@ -270,7 +270,7 @@ function undo(){
 }
 function renderMoves(){
  movesEl.innerHTML='';
- if(!log.length){const d=document.createElement('div');d.className='empty';d.textContent='No moves yet. Make the first move.';movesEl.append(d);return;}
+ if(!log.length){const d=document.createElement('div');d.className='empty';d.textContent='Пока нет ходов. Сделай первый ход.';movesEl.append(d);return;}
  let number=0,row;
  for(const entry of log){
   if(entry.side==='w'||entry.system){row=document.createElement('div');row.className='move-row';const n=document.createElement('span');n.className='move-no';n.textContent=entry.system?'✧':(++number)+'.';const t=document.createElement('span');t.textContent=entry.san;row.append(n,t);movesEl.append(row);}
@@ -288,7 +288,7 @@ function renderStandCards(){
   b.addEventListener('click',()=>{if(log.length||used[standOwner])return;standBySide[standOwner]=stand.id;setInitialSnapshot();render();say(stand.name+' selected.',true);});
   grid.append(b);
  }
- $('standOwnerLabel').textContent=mode==='ai'?'WHITE PLAYER':sideName(standOwner)+' PLAYER';
+ $('standOwnerLabel').textContent=mode==='ai'?'ИГРОК БЕЛЫМИ':(standOwner==='w'?'ИГРОК БЕЛЫМИ':'ИГРОК ЧЁРНЫМИ');
  document.querySelectorAll('[data-seat]').forEach(x=>x.classList.toggle('active',x.dataset.seat===standOwner));
 }
 function renderAbility(){
@@ -297,7 +297,7 @@ function renderAbility(){
  $('abilityDesc').textContent=stand.desc;
  $('abilityUses').textContent=usedNow?'Заряд израсходован':'Заряд доступен';
  const btn=$('abilityBtn');btn.disabled=busy||game.game_over()||usedNow||aiTurn;
- btn.textContent=usedNow?'ИСПОЛЬЗОВАНО':abilityTarget?'ОТМЕНИТЬ ВЫБОР':'ACTIVATE ABILITY';
+ btn.textContent=usedNow?'ИСПОЛЬЗОВАНО':abilityTarget?'ОТМЕНИТЬ ВЫБОР':'АКТИВИРОВАТЬ';
  if(abilityTarget){btn.textContent='ОТМЕНИТЬ ВЫБОР';btn.disabled=busy;}
  const banner=$('effectBanner');
  if(effect){
@@ -339,12 +339,12 @@ function renderBoard(){
 function render(){
  renderBoard();renderMoves();renderStandCards();renderAbility();
  $('coins').textContent=coins;
- $('blackName').textContent=mode==='ai'?'COMPUTER':'ИГРОК 2';$('whiteName').textContent=mode==='ai'?'YOU':'ИГРОК 1';
+ $('blackName').textContent=mode==='ai'?'КОМПЬЮТЕР':'ИГРОК 2';$('whiteName').textContent=mode==='ai'?'ТЫ':'ИГРОК 1';
  $('blackStand').textContent=(mode==='ai'?standFor('b').name:standFor('b').name)+' · '+(used.b?'ИСПОЛЬЗОВАНО':'ГОТОВ');
  $('whiteStand').textContent=standFor('w').name+' · '+(used.w?'ИСПОЛЬЗОВАНО':'ГОТОВ');
  $('blackTurn').textContent=game.turn()==='b'?'ХОД ЧЁРНЫХ':'ОЖИДАНИЕ';$('blackTurn').classList.toggle('active',game.turn()==='b');
  $('whiteTurn').textContent=game.turn()==='w'?'ХОД БЕЛЫХ':'ОЖИДАНИЕ';$('whiteTurn').classList.toggle('active',game.turn()==='w');
- $('boardState').textContent=game.in_check()?'CHECK — KING IN DANGER':game.game_over()?'MATCH FINISHED':'STANDARD CHESS RULES';
+ $('boardState').textContent=game.in_check()?'ШАХ — КОРОЛЬ ПОД УГРОЗОЙ':game.game_over()?'ПАРТИЯ ЗАВЕРШЕНА':'КЛАССИЧЕСКИЕ ПРАВИЛА';
  $('aiTab').classList.toggle('active',mode==='ai');$('localTab').classList.toggle('active',mode==='local');
  $('seatSwitch').style.display=mode==='local'?'flex':'none';
  $('undo').disabled=busy||game.game_over()||snapshots.length<2;
