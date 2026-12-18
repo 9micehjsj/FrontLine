@@ -75,7 +75,7 @@ function pieceValue(t){return ({p:1,n:3,b:3,r:5,q:9,k:100})[t]||0;}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500);}
 function status(msg,kind){const el=$('status');el.textContent=msg;el.className='status '+(kind||'');}
 function saveSnapshot(){snapshots.push({fen:game.fen(),mode,flipped,standBySide:deep(standBySide),standPawn:deep(standPawn),used:deep(used),abilityUsedTurn:deep(abilityUsedTurn),effects:deep(effects),capturedPieces:deep(capturedPieces),log:deep(log),lastMove:deep(lastMove),plyCount,playerElo,awarded,ratingApplied});if(snapshots.length>120)snapshots.shift();}
-function restoreSnapshot(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;standBySide=deep(s.standBySide);standPawn=deep(s.standPawn);used=deep(s.used);abilityUsedTurn=deep(s.abilityUsedTurn);effects=deep(s.effects);capturedPieces=deep(s.capturedPieces);log=deep(s.log);lastMove=deep(s.lastMove);plyCount=s.plyCount;playerElo=s.playerElo;awarded=s.awarded;ratingApplied=s.ratingApplied;selected=null;legal=[];aiming=null;busy=false;render();status('Последнее действие отменено.','ok');}
+function restoreSnapshot(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;standBySide=deep(s.standBySide);standPawn=deep(s.standPawn);used=deep(s.used);abilityUsedTurn=deep(s.abilityUsedTurn);effects=deep(s.effects);capturedPieces=deep(s.capturedPieces);log=deep(s.log);lastMove=deep(s.lastMove);plyCount=s.plyCount;playerElo=s.playerElo;awarded=s.awarded;ratingApplied=s.ratingApplied;selected=null;legal=[];aiming=null;busy=false;render();status('Последнее действие отменено.','ok');if(window.JojoAudio)window.JojoAudio.play('undo');}
 function syncEngineAfterBoardEdit(){const fen=game.fen();if(!game.load(fen))throw new Error('Unable to reload edited chess position: '+fen);}
 function baseMoves(){return game.moves({verbose:true});}
 function captureSquare(m){return String(m.flags||'').includes('e')?m.to[0]+m.from[1]:m.to;}
@@ -200,6 +200,9 @@ function effectAdd(e){effects.push(e);}
 function fxName(skill){return skill.fx||standFor(game.turn()).id;}
 function playFx(fx,squares,label){
  const layer=$('fxLayer');if(!layer)return;
+ if(window.JojoAudio)window.JojoAudio.play(fx);
+ const boardWrap=document.querySelector('.board-wrap'),boardFx='fx-board-'+fx;
+ if(boardWrap){boardWrap.classList.add(boardFx);setTimeout(()=>boardWrap.classList.remove(boardFx),620);}
  const wrap=document.createElement('div');wrap.className='fx-screen fx-'+fx;
  layer.append(wrap);
  (squares||[]).forEach((sq,i)=>{
@@ -255,6 +258,7 @@ function activateTargetedSkill(side,slot,skill,target){
   syncEngineAfterBoardEdit();
   if(game.in_check()){game.remove(step);game.put(piece,target);syncEngineAfterBoardEdit();toast('Такое перемещение оставит короля под шахом.');return false;}
   if(standPawn[enemy]===target)standPawn[enemy]=step;
+  lastMove={from:target,to:step};
   capturedPieces[enemy]=capturedPieces[enemy]||[];
   confirmSkill(side,slot,skill,[target,step]);return true;
  }
@@ -262,7 +266,7 @@ function activateTargetedSkill(side,slot,skill,target){
   const piece=game.remove(anchor);if(!piece||!game.put(piece,target)){if(piece)game.put(piece,anchor);syncEngineAfterBoardEdit();return false;}
   syncEngineAfterBoardEdit();
   if(game.in_check()){game.remove(target);game.put(piece,anchor);syncEngineAfterBoardEdit();toast('Рывок оставит короля под шахом.');return false;}
-  standPawn[side]=target;
+  standPawn[side]=target;lastMove={from:anchor,to:target};
   if(skill.kind==='dashShield')effectAdd({owner:side,targetSide:enemy,remaining:1,ability:skill.name,fx:skill.fx,protectedSquares:[target]});
   confirmSkill(side,slot,skill,[anchor,target]);return true;
  }
@@ -323,6 +327,7 @@ function completeMove(from,to){
  let move;
  try{move=game.move({from,to,promotion:'q'});}catch(e){move=null;}
  if(!move){toast('Шахматный движок отклонил ход.');return;}
+ if(window.JojoAudio)window.JojoAudio.play(move.captured?'capture':game.in_check()?'check':'move');
  if(move.captured){noteCapture({type:move.captured,color:other(side)},capSq);}
  updateProtectedSquares(side,from,to);updateStandPawn(side,from,to);
  if(standPawn[other(side)]===capSq&&move.captured)standPawn[other(side)]=null;
@@ -395,6 +400,7 @@ function aiTurn(){
  const m=aiChooseMove();
  if(!m){busy=false;finishGame();return;}
  const side='b',capSq=captureSquare(m),move=game.move({from:m.from,to:m.to,promotion:'q'});
+ if(window.JojoAudio)window.JojoAudio.play(move.captured?'capture':game.in_check()?'check':'move');
  if(move.captured)noteCapture({type:move.captured,color:'w'},capSq);
  updateProtectedSquares(side,m.from,m.to);updateStandPawn(side,m.from,m.to);
  if(standPawn.w===capSq&&move.captured)standPawn.w=null;
@@ -417,7 +423,7 @@ function finishGame(){
  busy=false;render();
  if(game.in_checkmate()){
   const winner=other(game.turn());
-  status((winner==='w'?'ПОБЕДА!':'МАТ. ПОБЕДИЛ СОПЕРНИК.'),'result');
+  status((winner==='w'?'ПОБЕДА!':'МАТ. ПОБЕДИЛ СОПЕРНИК.'),'result');if(window.JojoAudio)window.JojoAudio.play(winner==='w'?'win':'lose');
   if(mode==='ai'&&!ratingApplied){
    const score=winner==='w'?1:0,expected=1/(1+Math.pow(10,(aiElo-playerElo)/400));
    playerElo=Math.max(100,Math.round(playerElo+24*(score-expected)));
@@ -427,7 +433,7 @@ function finishGame(){
    renderElo();saveSnapshot();
   }
  }else{
-  status('НИЧЬЯ. Партия завершена.','result');
+  status('НИЧЬЯ. Партия завершена.','result');if(window.JojoAudio)window.JojoAudio.play('time');
   if(mode==='ai'&&!ratingApplied){
    const expected=1/(1+Math.pow(10,(aiElo-playerElo)/400));
    playerElo=Math.max(100,Math.round(playerElo+24*(0.5-expected)));
@@ -467,7 +473,9 @@ function renderBoard(){
   if(lastMove&&(lastMove.from===s||lastMove.to===s))cell.classList.add('last');
   if(p){
    const wrap=document.createElement('span');wrap.className='piece-wrap';
-   const span=document.createElement('span');span.className='piece '+p.color;span.textContent=glyph[p.color+p.type];wrap.append(span);
+   const span=document.createElement('span');span.className='piece '+p.color;
+   if(lastMove&&lastMove.to===s){span.classList.add('piece-arrive');const fromPos=pos(lastMove.from),toPos=pos(s),fromCol=flipped?7-fromPos.c:fromPos.c,fromRow=flipped?7-fromPos.r:fromPos.r,toCol=flipped?7-toPos.c:toPos.c,toRow=flipped?7-toPos.r:toPos.r;span.style.setProperty('--from-x',((fromCol-toCol)*100)+'%');span.style.setProperty('--from-y',((fromRow-toRow)*100)+'%');}
+   span.textContent=glyph[p.color+p.type];wrap.append(span);
    if(standPawn[p.color]===s&&(mode==='local'||p.color==='w')){const badge=document.createElement('i');badge.className='stand-sigil '+standFor(p.color).id;badge.textContent=standFor(p.color).icon;wrap.append(badge);cell.classList.add('stand-square');}
    cell.append(wrap);
   }
