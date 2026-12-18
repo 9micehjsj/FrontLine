@@ -3,104 +3,362 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#262421">
-<title>JOJO Chess</title>
+<meta name="theme-color" content="#11131b">
+<title>JOJO CHESS — Stand Battle</title>
 <style>
-:root{color-scheme:dark;--bg:#262421;--panel:#312e2b;--panel2:#3b3835;--green:#81b64c;--light:#eeeed2;--dark:#769656;--text:#f4f1e9;--muted:#aaa49a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
-header{height:64px;background:#1d1b19;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #45413c}
-.logo{font-size:22px;font-weight:900;letter-spacing:1px}.logo span{color:var(--green)}.coins{background:var(--panel);padding:9px 14px;border-radius:20px;color:#f2d36b}
-main{max-width:1180px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:minmax(280px, min(66vw,680px)) minmax(270px,360px);gap:24px;justify-content:center}
-.board-wrap{width:100%;aspect-ratio:1;position:relative;box-shadow:0 12px 35px #0005}.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;height:100%;user-select:none;touch-action:manipulation}
-.square{position:relative;display:grid;place-items:center;cursor:pointer;font-size:clamp(28px,6.8vw,64px);line-height:1}.light{background:var(--light);color:#222}.dark{background:var(--dark);color:#222}.square.selected{background:#f6f669}.square.legal:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#0003}.square.legal.occupied:after{width:88%;height:88%;background:transparent;border:6px solid #0003}
-.piece{z-index:2;filter:drop-shadow(0 2px 1px #0005)}.piece.white{color:#fff;text-shadow:0 1px 3px #222,1px 0 #333,-1px 0 #333}.piece.black{color:#24211f;text-shadow:0 1px 1px #fff5}
-.side{display:flex;flex-direction:column;gap:14px}.card{background:var(--panel);border-radius:9px;padding:17px}.card h2{font-size:17px;margin:0 0 13px}.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button,.actions button,.primary{border:0;border-radius:6px;padding:10px 12px;background:var(--panel2);color:var(--text);cursor:pointer;font-weight:650}.tabs button.active,.primary{background:var(--green);color:#17210f}.tabs button:focus-visible,button:focus-visible,.square:focus-visible{outline:3px solid #f4d35e;outline-offset:2px}
-.status{color:var(--green);font-weight:700;min-height:24px}.players{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:10px 0}.moves{height:125px;overflow:auto;background:#252321;border-radius:6px;padding:10px;font-variant-numeric:tabular-nums;color:#ddd}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button:hover,.tabs button:hover{filter:brightness(1.15)}
-.hint{color:var(--muted);font-size:12px;line-height:1.5}.piece-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.avatar{background:#252321;border-radius:6px;padding:12px;text-align:center}.avatar strong{display:block;color:#e5c95c}.avatar small{color:var(--muted)}
-@media(max-width:760px){main{grid-template-columns:1fr;max-width:620px;margin:15px auto}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}.square{font-size:clamp(28px,10vw,58px)}}
-@media(max-width:430px){.side{display:flex}.card{padding:14px}header{padding:0 14px}}
+:root{color-scheme:dark;--bg:#11131b;--panel:#1a1d29;--panel2:#222637;--line:#34394d;--text:#f4f3fa;--muted:#9da3b8;--gold:#e5c16b;--green:#85c66b;--violet:#a88bff;--red:#fa777d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#30284b 0,transparent 34%),radial-gradient(ellipse at 90% 15%,#1d3b43 0,transparent 32%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit}button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.topbar{height:68px;border-bottom:1px solid #ffffff12;background:#10121bd9;backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(14px,4vw,48px);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:1.7px;font-size:19px}.brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#d9bc72,#8c68dc);display:grid;place-items:center;color:#191321;font-size:19px;box-shadow:0 5px 20px #9f7de355}.brand span{color:var(--gold)}.topright{display:flex;align-items:center;gap:10px}.beta{font-size:10px;letter-spacing:1.5px;color:var(--gold);border:1px solid #e5c16b55;border-radius:20px;padding:5px 9px}.coin{border:1px solid var(--line);background:#ffffff08;padding:8px 12px;border-radius:20px;color:var(--gold);font-weight:800}
+.layout{width:min(1440px,100%);margin:0 auto;padding:24px clamp(12px,3vw,38px) 40px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,.82fr);gap:22px;align-items:start}
+.play-area{min-width:0}.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800}.game-title{font-size:23px;font-weight:850;letter-spacing:-.7px;margin:3px 0 0}.mode-switch{display:flex;padding:4px;background:#ffffff09;border:1px solid var(--line);border-radius:11px;gap:3px}.mode-switch button{border:0;background:transparent;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:12px}.mode-switch button.active{background:#39354c;color:#fff}
+.player-strip{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#1a1d29;border:1px solid var(--line);border-radius:12px;margin:10px 0}.player-id{display:flex;align-items:center;gap:10px;min-width:0}.player-orb{width:33px;height:33px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:linear-gradient(140deg,#51446d,#282b40);border:1px solid #ffffff20}.player-copy{min-width:0}.player-copy b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player-copy small{color:var(--muted);font-size:10px;letter-spacing:.5px}.turn-pill{font-size:10px;padding:5px 8px;border:1px solid #ffffff1b;border-radius:20px;color:var(--muted);white-space:nowrap}.turn-pill.active{color:var(--green);border-color:#85c66b55;background:#85c66b0d}
+.board-shell{width:min(100%,760px);margin:0 auto;position:relative;padding:8px;border-radius:17px;background:linear-gradient(145deg,#d4bd7a,#65527e 48%,#47717a);box-shadow:0 18px 55px #0008,0 0 35px #9d7af41a}
+.board-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:9px;overflow:hidden;background:#d9d4c6}.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;user-select:none;touch-action:manipulation}
+.square{position:relative;display:grid;place-items:center;cursor:pointer;font-size:clamp(28px,5.5vw,66px);line-height:1;min-width:0;min-height:0}.square.light{background:#e8e4d7;color:#282633}.square.dark{background:#777d9a;color:#20212a}.square.selected{background:#e5d36e!important}.square.last{box-shadow:inset 0 0 0 100px #eedb7842}.square.legal:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#24232c55}.square.legal.occupied:after{width:88%;height:88%;background:transparent;border:5px solid #29273566}.square.foresight:before{content:"";position:absolute;inset:5px;border:2px dashed #8765e8;border-radius:5px;pointer-events:none}
+.piece{z-index:2;filter:drop-shadow(0 3px 1px #0005);transform:translateY(-1px)}.piece.w{color:#fff;text-shadow:0 2px 3px #35313d,1px 0 #35313d,-1px 0 #35313d}.piece.b{color:#23222b;text-shadow:0 1px 1px #f4edddaa}
+.coord{position:absolute;font-size:9px;font-weight:800;opacity:.65;left:4px;bottom:2px;pointer-events:none}.light .coord{color:#51505b}.dark .coord{color:#f3f0e8}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}.board-note{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;padding:9px 3px 0}.board-note b{color:#d7c58d;font-weight:650}
+.underboard{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.action-row{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#ffffff09;color:var(--text);border-radius:9px;padding:9px 12px;font-size:11px;font-weight:750;cursor:pointer;transition:.16s}.btn:hover:not(:disabled){background:#ffffff16;border-color:#646b89;transform:translateY(-1px)}.btn:disabled{opacity:.35;cursor:not-allowed}.btn.primary{border:0;background:linear-gradient(110deg,#cbb36e,#a98ddd);color:#171522}.btn.danger{color:#ffb1b5}.statusline{font-size:11px;color:var(--muted)}.statusline strong{color:var(--green)}
+.side{display:flex;flex-direction:column;gap:13px;min-width:0}.panel{background:linear-gradient(155deg,#202434ed,#191c28ed);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 10px 30px #0002}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.panel h2{font-size:14px;letter-spacing:.1px;margin:0;font-weight:850}.panel-kicker{font-size:9px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
+.seat-switch{display:flex;gap:5px}.seat-switch button{background:#ffffff08;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:5px 8px;font-size:10px;cursor:pointer}.seat-switch button.active{color:var(--gold);border-color:#e5c16b66;background:#e5c16b12}
+.stand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stand-card{position:relative;text-align:left;border:1px solid #ffffff12;border-radius:10px;background:#ffffff06;padding:9px;min-height:74px;color:var(--text);cursor:pointer;overflow:hidden;transition:.16s}.stand-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--stand-color);opacity:.85}.stand-card:hover{background:#ffffff10;border-color:#ffffff30}.stand-card.selected{border-color:var(--stand-color);background:color-mix(in srgb,var(--stand-color) 13%,#1b1e2b);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--stand-color) 35%,transparent)}.stand-top{display:flex;align-items:center;gap:7px;margin-bottom:5px}.stand-icon{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--stand-color) 22%,#202334);color:var(--stand-color);font-size:14px;font-weight:900}.stand-name{font-size:10px;line-height:1.25;font-weight:850;letter-spacing:.1px}.stand-tag{font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}.stand-state{position:absolute;right:7px;top:7px;font-size:8px;color:var(--green)}
+.ability-box{border:1px solid #9c83e344;background:linear-gradient(135deg,#322a4a8f,#202637);border-radius:12px;padding:13px}.ability-title{display:flex;justify-content:space-between;gap:10px;align-items:center}.ability-title b{font-size:13px}.ability-title span{font-size:8px;letter-spacing:1px;color:var(--violet);font-weight:900}.ability-desc{color:#c0c3d2;font-size:11px;line-height:1.55;margin:7px 0 11px}.ability-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ability-foot .btn{flex:1}.once{font-size:9px;color:var(--muted)}
+.effect-banner{display:none;margin-top:10px;padding:9px 10px;border-radius:9px;background:#8b6fe41a;border:1px solid #a88bff45;color:#d9ccff;font-size:10px;line-height:1.4}.effect-banner.show{display:block}
+.moves{max-height:142px;overflow:auto;background:#11141e;border:1px solid #ffffff0c;border-radius:9px;padding:9px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:11px;color:#d9dbe5;font-variant-numeric:tabular-nums}.move-row{display:flex;gap:8px}.move-no{color:#788098;width:18px}.empty{color:var(--muted);font-size:11px}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.rule{background:#ffffff06;border-radius:9px;padding:9px}.rule b{font-size:10px;display:block;margin-bottom:3px}.rule span{font-size:9px;color:var(--muted);line-height:1.4}
+.footer-note{font-size:10px;color:#858ba1;line-height:1.55;margin:0}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#24283a;border:1px solid #5b627d;color:#fff;padding:11px 16px;border-radius:12px;box-shadow:0 12px 35px #0008;z-index:30;font-size:12px;transition:.2s;max-width:min(90vw,540px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr) 330px;gap:14px}.panel{padding:13px}.stand-grid{gap:6px}.stand-card{padding:8px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr;max-width:680px;padding-top:16px}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child,.side .panel:nth-child(2){grid-column:1/-1}.board-shell{padding:6px}.square{font-size:clamp(30px,9vw,62px)}}
+@media(max-width:430px){.topbar{height:58px}.brand{font-size:16px}.beta{display:none}.layout{padding-left:9px;padding-right:9px}.game-head{align-items:flex-start;flex-direction:column}.mode-switch{width:100%}.mode-switch button{flex:1}.side{display:flex}.player-strip{padding:8px 10px}.turn-pill{font-size:9px}.square{font-size:clamp(28px,9.3vw,45px)}.board-note{font-size:9px}.panel{padding:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="logo">JOJO <span>CHESS</span></div><div class="coins">🪙 <b id="coins">0</b></div></header>
-<main>
-<section>
- <div class="players"><span>♟ BLACK · COMPUTER</span><span id="turnLabel">YOUR TURN · WHITE</span></div>
- <div class="board-wrap"><div id="board" class="board" role="grid" aria-label="Шахматная доска"></div></div>
- <div class="players"><span>♙ YOU · WHITE</span><span id="gameState">Игра идёт</span></div>
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">✦</div><div>JOJO <span>CHESS</span></div></div>
+ <div class="topright"><div class="beta">STAND BATTLE · BETA</div><div class="coin">✧ <b id="coins">0</b> COINS</div></div>
+</header>
+<main class="layout">
+<section class="play-area">
+ <div class="game-head"><div><div class="eyebrow">THE BATTLE BEGINS</div><div class="game-title">Stand Battle Arena</div></div>
+  <div class="mode-switch"><button id="aiTab" class="active">VS COMPUTER</button><button id="localTab">LOCAL DUEL</button></div>
+ </div>
+ <div class="player-strip">
+  <div class="player-id"><div class="player-orb">◈</div><div class="player-copy"><b id="blackName">COMPUTER</b><small id="blackStand">THE WORLD · READY</small></div></div>
+  <span class="turn-pill" id="blackTurn">WAITING</span>
+ </div>
+ <div class="board-shell"><div class="board-wrap"><svg id="arrows" class="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg><div id="board" class="board" role="grid" aria-label="Шахматная доска"></div></div></div>
+ <div class="board-note"><span>RIGHT-CLICK: <b>DRAW ARROW</b></span><span id="boardState">STANDARD CHESS RULES</span></div>
+ <div class="player-strip">
+  <div class="player-id"><div class="player-orb">✦</div><div class="player-copy"><b id="whiteName">YOU</b><small id="whiteStand">STAR PLATINUM · READY</small></div></div>
+  <span class="turn-pill active" id="whiteTurn">YOUR TURN</span>
+ </div>
+ <div class="underboard">
+  <div class="action-row"><button class="btn primary" id="newGame">↻ NEW GAME</button><button class="btn" id="undo">↶ UNDO</button><button class="btn" id="flip">⇄ FLIP BOARD</button><button class="btn" id="clearMarks">CLEAR MARKS</button></div>
+  <div class="statusline" id="status"><strong>READY</strong> · Choose your move.</div>
+ </div>
 </section>
 <aside class="side">
- <div class="card">
-  <div class="tabs"><button class="active" id="aiTab">С компьютером</button><button id="localTab">Вдвоём</button></div>
-  <h2 id="modeTitle">JOJO Chess · Дуэль</h2><div class="status" id="status">Твой ход</div>
-  <div class="actions" style="margin-top:12px"><button class="primary" id="newGame">Новая игра</button><button id="undo">Отменить</button><button id="flip">Перевернуть</button></div>
- </div>
- <div class="card"><h2>История ходов</h2><div class="moves" id="moves">Пока нет ходов</div></div>
- <div class="card"><h2>Персонажи</h2><div class="piece-grid"><div class="avatar">⭐<strong>The World</strong><small>Выбран</small></div><div class="avatar">⚡<strong>Star Platinum</strong><small>Скоро</small></div><div class="avatar">🌌<strong>Crazy Diamond</strong><small>Скоро</small></div></div></div>
- <div class="card hint">Выбирай фигуру, затем клетку для хода. Подсветка показывает легальные ходы. На компьютере можно перетаскивать фигуры. Правый клик по доске рисует стрелку.</div>
+ <section class="panel">
+  <div class="panel-head"><h2>Choose your Stand</h2><span class="panel-kicker" id="standOwnerLabel">WHITE PLAYER</span></div>
+  <div class="seat-switch" id="seatSwitch" style="display:none;margin-bottom:10px"><button class="active" data-seat="w">WHITE</button><button data-seat="b">BLACK</button></div>
+  <div class="stand-grid" id="standGrid"></div>
+  <p class="footer-note" style="margin-top:10px">Each Stand has one unique ability per game. Pick your Stand before the first move.</p>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h2>Stand Ability</h2><span class="panel-kicker">ONE USE / MATCH</span></div>
+  <div class="ability-box">
+   <div class="ability-title"><b id="abilityName">ORA GUARD</b><span id="abilityType">DEFENCE</span></div>
+   <p class="ability-desc" id="abilityDesc">Protect one friendly piece from capture during the opponent's next turn.</p>
+   <div class="ability-foot"><button class="btn primary" id="abilityBtn">ACTIVATE ABILITY</button><span class="once" id="abilityUses">1 charge available</span></div>
+  </div>
+  <div class="effect-banner" id="effectBanner"></div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h2>Move Log</h2><span class="panel-kicker">MATCH RECORD</span></div>
+  <div class="moves" id="moves"><div class="empty">No moves yet. Make the first move.</div></div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h2>How abilities work</h2><span class="panel-kicker">BALANCE RULES</span></div>
+  <div class="rules">
+   <div class="rule"><b>One charge</b><span>Every Stand ability can be used once per match.</span></div>
+   <div class="rule"><b>Keep your turn</b><span>Activating an ability does not replace your normal chess move.</span></div>
+   <div class="rule"><b>Fair escape</b><span>An ability never traps a player with no legal move. The restriction breaks if needed.</span></div>
+   <div class="rule"><b>Real chess</b><span>Check, checkmate, castling and promotion still follow chess rules.</span></div>
+  </div>
+ </section>
+ <p class="footer-note">Prototype build · Local play and a simple computer opponent. Online matchmaking, accounts and ranked ELO are not connected yet.</p>
 </aside>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
 (function(){
- const boardEl=document.getElementById('board'), statusEl=document.getElementById('status'), movesEl=document.getElementById('moves');
- if(typeof Chess==='undefined'){statusEl.textContent='Не удалось загрузить шахматный движок. Проверь подключение к интернету.';return;}
- const game=new Chess();
- const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
- let selected=null,legal=[],flipped=false,mode='ai',busy=false,coins=Number(localStorage.getItem('jojoCoins')||0),dragFrom=null;
- const files='abcdefgh';
- function squareName(r,c){return files[c]+(8-r)}
- function pieceAt(s){return game.get(s)}
- function render(){
-  boardEl.innerHTML='';
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-   const rr=flipped?7-r:r,cc=flipped?7-c:c,s=squareName(rr,cc),p=pieceAt(s);
-   const el=document.createElement('div');el.className='square '+((rr+cc)%2?'dark':'light');el.dataset.square=s;el.setAttribute('role','gridcell');el.tabIndex=0;
-   if(s===selected)el.classList.add('selected');
-   if(legal.some(m=>m.to===s)){el.classList.add('legal');if(p)el.classList.add('occupied')}
-   if(p){const span=document.createElement('span');span.className='piece '+(p.color==='w'?'white':'black');span.textContent=glyph[p.color+p.type];el.appendChild(span)}
-   el.addEventListener('click',()=>onSquare(s));
-   el.addEventListener('dragover',e=>e.preventDefault());
-   el.addEventListener('drop',e=>{e.preventDefault();if(dragFrom)makeMove(dragFrom,s)});
-   if(p){el.draggable=true;el.addEventListener('dragstart',()=>{dragFrom=s;select(s)})}
-   boardEl.appendChild(el);
+'use strict';
+const $=id=>document.getElementById(id);
+const boardEl=$('board'),statusEl=$('status'),toastEl=$('toast'),movesEl=$('moves');
+if(typeof Chess==='undefined'){
+ statusEl.textContent='Chess engine failed to load. Connect to the internet and refresh.';
+ $('boardState').textContent='ENGINE NOT LOADED';$('abilityBtn').disabled=true;return;
+}
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+const STANDS=[
+ {id:'star',name:'Star Platinum',icon:'✦',color:'#9b8cff',tag:'PRECISION',ability:'ORA Guard',kind:'shield',target:'own',type:'DEFENCE',desc:'Choose one of your non-king pieces. It cannot be captured during the opponent’s next turn.'},
+ {id:'stw',name:'Star Platinum: The World',icon:'◷',color:'#7e9eff',tag:'TIME CONTROL',ability:'Time Stop',kind:'noCapture',type:'TEMPO',desc:'The opponent cannot capture on their next turn. If that would leave them with no legal move, the restriction is cancelled.'},
+ {id:'world',name:'The World',icon:'⌛',color:'#f0c66f',tag:'DOMINANCE',ability:'Clock Pressure',kind:'queenSeal',type:'CONTROL',desc:'The opponent’s queen cannot move on their next turn. The restriction breaks if no other legal reply exists.'},
+ {id:'twoh',name:'The World Over Heaven',icon:'◇',color:'#f0f0ff',tag:'REALITY',ability:'Reality Rewrite',kind:'lockPiece',target:'enemy',type:'CONTROL',desc:'Select one enemy non-king piece. It is sealed and cannot move on the opponent’s next turn.'},
+ {id:'crazy',name:'Crazy Diamond',icon:'✧',color:'#ff91bf',tag:'RESTORATION',ability:'Restoration',kind:'revive',type:'RECOVERY',desc:'If the opponent captures one of your pieces on their next turn, a pawn is restored on the first free square of your home rank.'},
+ {id:'killer',name:'Killer Queen',icon:'◉',color:'#ff8a85',tag:'TRAP',ability:'Bites the Dust',kind:'blockSquare',target:'empty',type:'AREA CONTROL',desc:'Choose an empty square. The opponent cannot move onto it during their next turn.'},
+ {id:'crimson',name:'King Crimson',icon:'⏳',color:'#dc8a9e',tag:'FORESIGHT',ability:'Epitaph',kind:'foresight',type:'INFORMATION',desc:'Reveal every legal destination available to the opponent on their next turn. It does not change move legality.'},
+ {id:'hierophant',name:'Hierophant Green',icon:'❖',color:'#76d4b0',tag:'BARRIER',ability:'Emerald Net',kind:'blockFile',target:'file',type:'AREA CONTROL',desc:'Choose a file. The opponent cannot land on any square in that file during their next turn.'},
+ {id:'gold',name:'Gold Experience',icon:'❋',color:'#e4c66d',tag:'LIFE FORCE',ability:'Life Giver',kind:'longShield',target:'pawn',type:'DEFENCE',desc:'Choose one of your pawns. It is protected from capture for the opponent’s next two turns.'},
+ {id:'silver',name:'Silver Chariot',icon:'➶',color:'#a9c5e8',tag:'QUICK DRAW',ability:'Rapier Lock',kind:'lockType',type:'CONTROL',pieceType:'n',desc:'The opponent’s knights cannot move during their next turn. If no legal reply remains, the lock breaks.'},
+ {id:'sticky',name:'Sticky Fingers',icon:'⌁',color:'#8ed5ea',tag:'ZIPPER',ability:'Zipper Seal',kind:'lockType',type:'CONTROL',pieceType:'r',desc:'The opponent’s rooks cannot move during their next turn. If no legal reply remains, the seal breaks.'}
+];
+let game=new Chess(),mode='ai',flipped=false,busy=false,selected=null,legal=[],abilityTarget=null,effect=null;
+let standBySide={w:'star',b:'world'},standOwner='w',used={w:false,b:false},log=[],lastMove=null,coins=Number(localStorage.getItem('jojoCoins')||0),awarded=false;
+let snapshots=[],annotations=[],markStart=null,toastTimer=null;
+const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
+const sideName=s=>s==='w'?'WHITE':'BLACK';
+const opposite=s=>s==='w'?'b':'w';
+const standFor=s=>STANDS.find(x=>x.id===standBySide[s])||STANDS[0];
+function notify(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2400)}
+function say(msg,good=false){statusEl.innerHTML='';const b=document.createElement('strong');b.textContent=good?'READY':'NOTICE';statusEl.append(b,document.createTextNode(' · '+msg))}
+function captureState(){return {fen:game.fen(),mode,flipped,used:clone(used),standBySide:clone(standBySide),standOwner,effect:clone(effect),log:log.slice(),lastMove:clone(lastMove),coins,awarded}}
+function saveState(){snapshots.push(captureState());if(snapshots.length>100)snapshots.shift()}
+function restoreState(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;used=clone(s.used);standBySide=clone(s.standBySide);standOwner=s.standOwner;effect=clone(s.effect);log=s.log.slice();lastMove=clone(s.lastMove);coins=s.coins;awarded=s.awarded;abilityTarget=null;selected=null;legal=[];busy=false;render();say('Last action undone.')}
+function setInitialSnapshot(){snapshots=[captureState()]}
+function getPieceValue(t){return ({p:1,n:3,b:3,r:5,q:9,k:100})[t]||0}
+function allMoves(){return game.moves({verbose:true})}
+function filteredMoves(){
+ const all=allMoves();if(!effect||effect.targetSide!==game.turn()||effect.type==='foresight')return all;
+ const filtered=all.filter(m=>{
+  if(effect.type==='shield')return !(m.to===effect.square&&m.captured);
+  if(effect.type==='noCapture')return !m.captured;
+  if(effect.type==='queenSeal')return !(game.get(m.from)||{}).type==='q';
+  if(effect.type==='lockPiece')return m.from!==effect.square;
+  if(effect.type==='blockSquare')return m.to!==effect.square;
+  if(effect.type==='blockFile')return m.to[0]!==effect.file;
+  if(effect.type==='lockType')return (game.get(m.from)||{}).type!==effect.pieceType;
+  if(effect.type==='longShield')return !(m.to===effect.square&&m.captured);
+  return true;
+ });
+ if(filtered.length===0){const name=effect.name;effect=null;notify(name+' breaks: no legal reply would remain.');return all;}
+ return filtered;
+}
+function targetPrompt(){if(!abilityTarget)return '';return abilityTarget.target==='own'?'Select one of your own pieces (not the king).':abilityTarget.target==='pawn'?'Select one of your own pawns.':abilityTarget.target==='enemy'?'Select one enemy piece (not the king).':abilityTarget.target==='empty'?'Select an empty square.':'Select a square in the file to seal.'}
+function setAbilityEffect(stand,extra={}){
+ const owner=game.turn(),targetSide=opposite(owner);
+ effect={type:stand.kind,owner,targetSide,name:stand.name,ability:stand.ability,...extra};
+ used[owner]=true;abilityTarget=null;selected=null;legal=[];
+ saveState();render();say(stand.ability+' activated. Now make your normal move.',true);notify(stand.ability+' activated — your turn continues.');
+}
+function startAbility(){
+ if(busy||game.game_over())return;
+ const side=game.turn(),stand=standFor(side);
+ if(mode==='ai'&&side==='b'){notify('The computer controls the black Stand.');return;}
+ if(used[side]){notify('This Stand has already used its ability.');return;}
+ if(abilityTarget){abilityTarget=null;render();say('Ability selection cancelled.');return;}
+ if(stand.target){abilityTarget={stand,target:stand.target};selected=null;legal=[];render();say(targetPrompt());return;}
+ setAbilityEffect(stand);
+}
+function chooseAbilityTarget(square){
+ const side=game.turn(),p=game.get(square),cfg=abilityTarget,stand=cfg.stand;
+ if(cfg.target==='own'&&(!p||p.color!==side||p.type==='k')){notify('Choose one of your own non-king pieces.');return}
+ if(cfg.target==='pawn'&&(!p||p.color!==side||p.type!=='p')){notify('Choose one of your own pawns.');return}
+ if(cfg.target==='enemy'&&(!p||p.color!==opposite(side)||p.type==='k')){notify('Choose one enemy non-king piece.');return}
+ if(cfg.target==='empty'&&p){notify('Choose an empty square.');return}
+ const extra=cfg.target==='file'?{file:square[0]}:{square};
+ setAbilityEffect(stand,extra);
+}
+function selectSquare(s){selected=s;legal=filteredMoves().filter(m=>m.from===s);render()}
+function onSquare(s){
+ if(busy||game.game_over())return;
+ if(abilityTarget){chooseAbilityTarget(s);return;}
+ const p=game.get(s);
+ if(selected&&legal.some(m=>m.to===s)){playMove(selected,s);return;}
+ if(p&&p.color===game.turn()){selectSquare(s);return;}
+ selected=null;legal=[];render();
+}
+function playMove(from,to){
+ if(busy)return;
+ const allowed=filteredMoves();if(!allowed.some(m=>m.from===from&&m.to===to)){notify('That move is not legal.');return;}
+ const mover=game.turn();let move;
+ try{move=game.move({from,to,promotion:'q'});}catch(e){move=null}
+ if(!move){notify('Move rejected by chess rules.');return;}
+ log.push({san:move.san,side:mover,from,to});
+ lastMove={from,to};selected=null;legal=[];abilityTarget=null;
+ resolveEffectAfterMove(mover,move);
+ saveState();render();afterMove(mover);
+}
+function resolveEffectAfterMove(mover,move){
+ if(!effect||effect.targetSide!==mover)return;
+ if(effect.type==='revive'){
+  if(move.captured){
+   const color=effect.owner,rank=color==='w'?'2':'7';let placed=null;
+   for(const f of 'abcdefgh'){const sq=f+rank;if(!game.get(sq)&&game.put({type:'p',color},sq)){placed=sq;break;}}
+   if(placed){log.push({san:'✧ Restored pawn on '+placed,side:color,system:true});notify('Crazy Diamond restored a pawn on '+placed+'.');}
+   else notify('Crazy Diamond could not find an empty home square.');
   }
-  document.getElementById('coins').textContent=coins;
-  document.getElementById('turnLabel').textContent=game.turn()==='w'?'YOUR TURN · WHITE':'BLACK TO MOVE';
-  document.getElementById('gameState').textContent=game.in_check()?'Шах!':game.game_over()?'Партия завершена':'Игра идёт';
-  const hist=game.history();movesEl.innerHTML=hist.length?hist.reduce((a,m,i)=>a+(i%2===0?'<div>'+(Math.floor(i/2)+1)+'. ':'')+m+(i%2===1?'</div>':' '),''):'Пока нет ходов';
-  movesEl.scrollTop=movesEl.scrollHeight;
+  effect=null;return;
  }
- function select(s){selected=s;legal=game.moves({square:s,verbose:true});render()}
- function onSquare(s){
-  if(busy||game.game_over())return;
-  const p=pieceAt(s);
-  if(selected&&legal.some(m=>m.to===s)){makeMove(selected,s);return}
-  if(p&& (mode==='local'||p.color==='w')){select(s);return}
-  selected=null;legal=[];render();
+ if(effect.type==='longShield'){
+  effect.remaining-=1;if(effect.remaining<=0)effect=null;return;
  }
- function makeMove(from,to){
-  if(busy)return;
-  try{const move=game.move({from,to,promotion:'q'});if(!move)return;selected=null;legal=[];render();afterMove()}catch(e){}
+ effect=null;
+}
+function afterMove(mover){
+ if(game.game_over()){finishGame();return;}
+ if(mode==='ai'&&game.turn()==='b'){busy=true;say('The computer is thinking…');setTimeout(aiMove,420);return;}
+ say(game.in_check()?'Check! Find a legal response.':sideName(game.turn())+' to move.',true);
+}
+function scoreMove(m){
+ let score=m.captured?getPieceValue(m.captured)*8-getPieceValue((game.get(m.from)||{}).type):0;
+ if(m.promotion)score+=8;
+ const test=new Chess(game.fen());test.move({from:m.from,to:m.to,promotion:'q'});
+ if(test.in_check())score+=2.2;
+ if(['d4','e4','d5','e5'].includes(m.to))score+=.4;
+ return score+Math.random()*.7;
+}
+function maybeAiAbility(){
+ if(used.b||!effect){
+  const stand=standFor('b');
+  if(!used.b&&stand.kind==='noCapture'){
+   const captures=allMoves().filter(m=>m.captured);
+   if(captures.length&&!game.in_check()){effect={type:'noCapture',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Computer activated '+stand.ability+'. Your captures are sealed for this turn.');}
+  }
  }
- function afterMove(){
-  if(game.game_over()){statusEl.textContent=game.in_checkmate()?'Мат! Победа '+(game.turn()==='w'?'чёрных':'белых'):'Ничья';if(mode==='ai'&&game.turn()==='w'&&game.history().length>0){coins+=5;localStorage.setItem('jojoCoins',coins);document.getElementById('coins').textContent=coins;}return;}
-  statusEl.textContent=game.in_check()?'Шах!':'Ход '+(game.turn()==='w'?'белых':'чёрных');
-  if(mode==='ai'&&game.turn()==='b'){busy=true;setTimeout(computerMove,450)}
+}
+function aiMove(){
+ if(mode!=='ai'||game.turn()!=='b'){busy=false;return;}
+ let moves=filteredMoves();if(!moves.length)moves=allMoves();
+ if(!moves.length){busy=false;finishGame();return;}
+ moves.sort((a,b)=>scoreMove(b)-scoreMove(a));
+ const top=moves.slice(0,Math.min(3,moves.length)),m=top[Math.floor(Math.random()*top.length)];
+ const mover=game.turn(),move=game.move({from:m.from,to:m.to,promotion:'q'});
+ log.push({san:move.san,side:mover,from:m.from,to:m.to});lastMove={from:m.from,to:m.to};
+ resolveEffectAfterMove(mover,move);
+ if(!game.game_over())maybeAiAbility();
+ busy=false;saveState();render();
+ if(game.game_over()){finishGame();return;}
+ say(game.in_check()?'Check! Your king is under attack.':'Your move.',true);
+}
+function finishGame(){
+ busy=false;render();
+ if(game.in_checkmate()){
+  const winner=opposite(game.turn());
+  if(mode==='ai'&&winner==='w'&&!awarded){coins+=20;awarded=true;localStorage.setItem('jojoCoins',String(coins));$('coins').textContent=coins;notify('Victory! +20 practice coins.');}
+  say(sideName(winner)+' wins by checkmate.');
+ }else say('Draw — the match is over.');
+}
+function activateMode(next){
+ mode=next;game.reset();log=[];effect=null;used={w:false,b:false};awarded=false;selected=null;legal=[];abilityTarget=null;busy=false;lastMove=null;annotations=[];markStart=null;standOwner='w';setInitialSnapshot();render();say(next==='ai'?'New match against the computer.':'Local two-player match started.',true);
+}
+function resetGame(){activateMode(mode);}
+function undo(){
+ if(busy||snapshots.length<2)return;
+ let count=1;
+ if(mode==='ai'&&game.turn()==='w'&&log.length>=2)count=2;
+ while(count--&&snapshots.length>1)snapshots.pop();
+ restoreState(snapshots[snapshots.length-1]);
+}
+function renderMoves(){
+ movesEl.innerHTML='';
+ if(!log.length){const d=document.createElement('div');d.className='empty';d.textContent='No moves yet. Make the first move.';movesEl.append(d);return;}
+ let number=0,row;
+ for(const entry of log){
+  if(entry.side==='w'||entry.system){row=document.createElement('div');row.className='move-row';const n=document.createElement('span');n.className='move-no';n.textContent=entry.system?'✧':(++number)+'.';const t=document.createElement('span');t.textContent=entry.san;row.append(n,t);movesEl.append(row);}
+  else{if(!row){row=document.createElement('div');row.className='move-row';movesEl.append(row)}const n=document.createElement('span');n.className='move-no';n.textContent='…';const t=document.createElement('span');t.textContent=entry.san;row.append(n,t);row=null;}
  }
- function computerMove(){
-  const all=game.moves({verbose:true});if(!all.length){busy=false;return}
-  const captures=all.filter(m=>m.captured),checks=all.filter(m=>{const t=new Chess(game.fen());t.move({from:m.from,to:m.to,promotion:'q'});return t.in_check()});
-  const pool=captures.length?captures:checks.length?checks:all;
-  const m=pool[Math.floor(Math.random()*pool.length)];game.move({from:m.from,to:m.to,promotion:'q'});busy=false;render();statusEl.textContent=game.in_check()?'Шах! Твой ход':'Твой ход';
+ movesEl.scrollTop=movesEl.scrollHeight;
+}
+function renderStandCards(){
+ const grid=$('standGrid');grid.innerHTML='';const current=standFor(standOwner);
+ for(const stand of STANDS){
+  const b=document.createElement('button');b.className='stand-card'+(stand.id===current.id?' selected':'');b.style.setProperty('--stand-color',stand.color);b.disabled=log.length>0||used[standOwner]||busy||(mode==='ai'&&standOwner==='b');
+  const top=document.createElement('div');top.className='stand-top';const icon=document.createElement('span');icon.className='stand-icon';icon.textContent=stand.icon;const name=document.createElement('span');name.className='stand-name';name.textContent=stand.name;top.append(icon,name);
+  const tag=document.createElement('div');tag.className='stand-tag';tag.textContent=stand.tag;b.append(top,tag);
+  if(used[standOwner]&&stand.id===current.id){const st=document.createElement('span');st.className='stand-state';st.textContent='USED';b.append(st);}
+  b.addEventListener('click',()=>{if(log.length||used[standOwner])return;standBySide[standOwner]=stand.id;render();say(stand.name+' selected.',true);});
+  grid.append(b);
  }
- document.getElementById('newGame').onclick=()=>{game.reset();selected=null;legal=[];busy=false;statusEl.textContent='Твой ход';render()};
- document.getElementById('undo').onclick=()=>{if(busy)return;game.undo();if(mode==='ai'&&game.turn()==='b')game.undo();selected=null;legal=[];render();statusEl.textContent='Ход отменён'};
- document.getElementById('flip').onclick=()=>{flipped=!flipped;render()};
- document.getElementById('aiTab').onclick=()=>{mode='ai';document.getElementById('aiTab').classList.add('active');document.getElementById('localTab').classList.remove('active');document.getElementById('modeTitle').textContent='JOJO Chess · Дуэль с AI';game.reset();selected=null;legal=[];busy=false;statusEl.textContent='Твой ход';render()};
- document.getElementById('localTab').onclick=()=>{mode='local';document.getElementById('localTab').classList.add('active');document.getElementById('aiTab').classList.remove('active');document.getElementById('modeTitle').textContent='JOJO Chess · Вдвоём';game.reset();selected=null;legal=[];busy=false;statusEl.textContent='Ход белых';render()};
- boardEl.addEventListener('contextmenu',e=>{e.preventDefault();const cell=e.target.closest('.square');if(!cell)return;cell.style.boxShadow='inset 0 0 0 5px #e6c84f';setTimeout(()=>cell.style.boxShadow='',900)});
- render();
+ $('standOwnerLabel').textContent=mode==='ai'?'WHITE PLAYER':sideName(standOwner)+' PLAYER';
+ document.querySelectorAll('[data-seat]').forEach(x=>x.classList.toggle('active',x.dataset.seat===standOwner));
+}
+function renderAbility(){
+ const side=game.turn(),stand=standFor(side),aiTurn=mode==='ai'&&side==='b',usedNow=used[side];
+ $('abilityName').textContent=stand.ability;$('abilityType').textContent=stand.type;
+ $('abilityDesc').textContent=stand.desc;
+ $('abilityUses').textContent=usedNow?'Charge spent':'1 charge available';
+ const btn=$('abilityBtn');btn.disabled=busy||game.game_over()||usedNow||aiTurn;
+ btn.textContent=usedNow?'ABILITY USED':abilityTarget?'CANCEL TARGETING':'ACTIVATE ABILITY';
+ if(abilityTarget){btn.textContent='CANCEL TARGETING';btn.disabled=busy;}
+ const banner=$('effectBanner');
+ if(effect){
+  banner.classList.add('show');
+  const target=effect.targetSide==='w'?'White':'Black';
+  let text=effect.ability+' is active for '+target+'.';
+  if(effect.type==='shield'||effect.type==='longShield')text+=' Protected square: '+effect.square+'.';
+  if(effect.type==='blockSquare')text+=' Sealed square: '+effect.square+'.';
+  if(effect.type==='blockFile')text+=' Sealed file: '+effect.file+'.';
+  if(effect.type==='lockPiece')text+=' Sealed piece on: '+effect.square+'.';
+  if(effect.type==='longShield')text+=' Remaining enemy turns: '+effect.remaining+'.';
+  banner.textContent=text;
+ }else{banner.classList.remove('show');banner.textContent='';}
+}
+function squarePoint(s){const file='abcdefgh'.indexOf(s[0]),rank=Number(s[1]);const col=flipped?7-file:file,row=flipped?rank-1:8-rank;return {x:col*100+50,y:row*100+50};}
+function renderAnnotations(){
+ const svg=$('arrows');svg.innerHTML='<defs><marker id="arrowHead" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#e6c46e"/></marker></defs>';
+ for(const item of annotations){const a=squarePoint(item[0]),b=squarePoint(item[1]);if(item[0]===item[1]){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',a.x);c.setAttribute('cy',a.y);c.setAttribute('r','34');c.setAttribute('fill','#e6c46e22');c.setAttribute('stroke','#e6c46e');c.setAttribute('stroke-width','5');svg.append(c);}else{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y);l.setAttribute('stroke','#e6c46e');l.setAttribute('stroke-width','9');l.setAttribute('stroke-linecap','round');l.setAttribute('marker-end','url(#arrowHead)');svg.append(l);}}
+}
+function renderBoard(){
+ boardEl.innerHTML='';
+ const moves=selected?legal:[],foresight=effect&&effect.type==='foresight'&&effect.targetSide===game.turn()?allMoves().map(m=>m.to):[];
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const rank=flipped?1+r:8-r,fileIndex=flipped?7-c:c,s='abcdefgh'[fileIndex]+rank,p=game.get(s);
+  const el=document.createElement('div');el.className='square '+((rank+fileIndex)%2?'dark':'light');el.dataset.square=s;el.setAttribute('role','gridcell');el.tabIndex=0;
+  if(s===selected)el.classList.add('selected');
+  if(moves.some(m=>m.to===s)){el.classList.add('legal');if(p)el.classList.add('occupied');}
+  if(foresight.includes(s))el.classList.add('foresight');
+  if(lastMove&&(lastMove.from===s||lastMove.to===s))el.classList.add('last');
+  if(p){const span=document.createElement('span');span.className='piece '+p.color;span.textContent=glyph[p.color+p.type];el.append(span);}
+  if((c===0)||(r===7)){const co=document.createElement('span');co.className='coord';co.textContent=c===0?rank:'abcdefgh'[fileIndex];el.append(co);}
+  el.addEventListener('click',()=>onSquare(s));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSquare(s);}});
+  el.addEventListener('dragover',e=>e.preventDefault());el.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer){const from=e.dataTransfer.getData('text/plain');if(from)playMove(from,s);}});
+  if(p&&p.color===game.turn()&&!(mode==='ai'&&p.color==='b')){el.draggable=true;el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',s);selectSquare(s);});}
+  boardEl.append(el);
+ }
+ renderAnnotations();
+}
+function render(){
+ renderBoard();renderMoves();renderStandCards();renderAbility();
+ $('coins').textContent=coins;
+ $('blackName').textContent=mode==='ai'?'COMPUTER':'PLAYER 2';$('whiteName').textContent=mode==='ai'?'YOU':'PLAYER 1';
+ $('blackStand').textContent=(mode==='ai'?standFor('b').name:standFor('b').name)+' · '+(used.b?'USED':'READY');
+ $('whiteStand').textContent=standFor('w').name+' · '+(used.w?'USED':'READY');
+ $('blackTurn').textContent=game.turn()==='b'?'ACTIVE':'WAITING';$('blackTurn').classList.toggle('active',game.turn()==='b');
+ $('whiteTurn').textContent=game.turn()==='w'?'ACTIVE':'WAITING';$('whiteTurn').classList.toggle('active',game.turn()==='w');
+ $('boardState').textContent=game.in_check()?'CHECK — KING IN DANGER':game.game_over()?'MATCH FINISHED':'STANDARD CHESS RULES';
+ $('aiTab').classList.toggle('active',mode==='ai');$('localTab').classList.toggle('active',mode==='local');
+ $('seatSwitch').style.display=mode==='local'?'flex':'none';
+ $('undo').disabled=busy||snapshots.length<2;
+ $('abilityBtn').disabled=$('abilityBtn').disabled||busy||game.game_over();
+}
+$('newGame').addEventListener('click',resetGame);$('undo').addEventListener('click',undo);
+$('flip').addEventListener('click',()=>{flipped=!flipped;render();});
+$('clearMarks').addEventListener('click',()=>{annotations=[];markStart=null;renderAnnotations();});
+$('aiTab').addEventListener('click',()=>activateMode('ai'));$('localTab').addEventListener('click',()=>activateMode('local'));
+$('abilityBtn').addEventListener('click',startAbility);
+document.querySelectorAll('[data-seat]').forEach(x=>x.addEventListener('click',()=>{if(mode!=='local'||log.length||used[x.dataset.seat])return;standOwner=x.dataset.seat;render();}));
+boardEl.addEventListener('contextmenu',e=>{
+ e.preventDefault();const cell=e.target.closest('.square');if(!cell)return;const s=cell.dataset.square;
+ if(!markStart){markStart=s;annotations.push([s,s]);}
+ else{annotations.pop();annotations.push([markStart,s]);markStart=null;}
+ renderAnnotations();
+});
+setInitialSnapshot();render();say('Choose a Stand, then make your opening move.',true);
 })();
 </script>
 </body>
