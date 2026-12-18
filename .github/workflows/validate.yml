@@ -20,6 +20,8 @@ jobs:
           node-version: 20
       - name: Parse game JavaScript
         run: node --check game.js
+      - name: Parse audio JavaScript
+        run: node --check audio.js
       - name: Install browser smoke-test dependency
         run: |
           npm init -y
