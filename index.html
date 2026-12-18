@@ -137,7 +137,7 @@ function filteredMoves(){
  const filtered=all.filter(m=>{
   if(effect.type==='shield')return !(m.to===effect.square&&m.captured);
   if(effect.type==='noCapture')return !m.captured;
-  if(effect.type==='queenSeal')return !(game.get(m.from)||{}).type==='q';
+  if(effect.type==='queenSeal')return (game.get(m.from)||{}).type!=='q';
   if(effect.type==='lockPiece')return m.from!==effect.square;
   if(effect.type==='blockSquare')return m.to!==effect.square;
   if(effect.type==='blockFile')return m.to[0]!==effect.file;
@@ -281,7 +281,7 @@ function renderStandCards(){
   const top=document.createElement('div');top.className='stand-top';const icon=document.createElement('span');icon.className='stand-icon';icon.textContent=stand.icon;const name=document.createElement('span');name.className='stand-name';name.textContent=stand.name;top.append(icon,name);
   const tag=document.createElement('div');tag.className='stand-tag';tag.textContent=stand.tag;b.append(top,tag);
   if(used[standOwner]&&stand.id===current.id){const st=document.createElement('span');st.className='stand-state';st.textContent='USED';b.append(st);}
-  b.addEventListener('click',()=>{if(log.length||used[standOwner])return;standBySide[standOwner]=stand.id;render();say(stand.name+' selected.',true);});
+  b.addEventListener('click',()=>{if(log.length||used[standOwner])return;standBySide[standOwner]=stand.id;setInitialSnapshot();render();say(stand.name+' selected.',true);});
   grid.append(b);
  }
  $('standOwnerLabel').textContent=mode==='ai'?'WHITE PLAYER':sideName(standOwner)+' PLAYER';
@@ -351,7 +351,7 @@ $('flip').addEventListener('click',()=>{flipped=!flipped;render();});
 $('clearMarks').addEventListener('click',()=>{annotations=[];markStart=null;renderAnnotations();});
 $('aiTab').addEventListener('click',()=>activateMode('ai'));$('localTab').addEventListener('click',()=>activateMode('local'));
 $('abilityBtn').addEventListener('click',startAbility);
-document.querySelectorAll('[data-seat]').forEach(x=>x.addEventListener('click',()=>{if(mode!=='local'||log.length||used[x.dataset.seat])return;standOwner=x.dataset.seat;render();}));
+document.querySelectorAll('[data-seat]').forEach(x=>x.addEventListener('click',()=>{if(mode!=='local'||log.length||used[x.dataset.seat])return;standOwner=x.dataset.seat;setInitialSnapshot();render();}));
 boardEl.addEventListener('contextmenu',e=>{
  e.preventDefault();const cell=e.target.closest('.square');if(!cell)return;const s=cell.dataset.square;
  if(!markStart){markStart=s;annotations.push([s,s]);}
