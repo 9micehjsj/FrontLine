@@ -224,10 +224,15 @@ function scoreMove(m){
  return score+Math.random()*.7;
 }
 function maybeAiAbility(){
- const stand=standFor('b');
- if(used.b||effect||stand.kind!=='noCapture')return;
- const captures=allMoves().filter(m=>m.captured);
- if(captures.length&&!game.in_check()){effect={type:'noCapture',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Computer activated '+stand.ability+'. Your captures are sealed for this turn.');}
+ const stand=standFor('b');if(used.b||effect)return;
+ const moves=allMoves();
+ if(stand.kind==='noCapture'){
+  const captures=moves.filter(m=>m.captured);
+  if(captures.length&&!game.in_check()){effect={type:'noCapture',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Computer activated '+stand.ability+'. Captures are sealed for this turn.');}
+ }else if(stand.kind==='queenSeal'){
+  const queenMoves=moves.filter(m=>(game.get(m.from)||{}).type==='q');
+  if(queenMoves.length){effect={type:'queenSeal',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Computer activated '+stand.ability+'. Your queen is sealed for this turn.');}
+ }
 }
 function aiMove(){
  if(mode!=='ai'||game.turn()!=='b'){busy=false;return;}
