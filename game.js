@@ -145,7 +145,7 @@ function skillTargets(skill,side){
   const s=square(r,c),p=game.get(s),d=dist(anchor,s);
   if(skill.kind==='strike'&&p&&p.color===enemy&&p.type!=='k'&&d<=skill.range)targets.push(s);
   else if((skill.kind==='line'||skill.kind==='pull')&&p&&p.color===enemy&&p.type!=='k'){
-   const ln=lineInfo(anchor,s);if(ln&&ln.steps<=skill.range&&ln.cells.slice(0,-1).every(q=>!game.get(q)))targets.push(s);
+   const ln=lineInfo(anchor,s);if(ln&&ln.steps<=skill.range&&(skill.kind!=='pull'||ln.steps>1)&&ln.cells.slice(0,-1).every(q=>!game.get(q)))targets.push(s);
   }else if(skill.kind==='area2'&&d<=skill.range)targets.push(s);
   else if(skill.kind==='area3'&&d<=skill.range)targets.push(s);
   else if(skill.kind==='teleport'&&d<=skill.range&&!p&&!(game.get(anchor).type==='p'&&(s[1]==='1'||s[1]==='8')))targets.push(s);
@@ -237,7 +237,7 @@ function activateTargetedSkill(side,slot,skill,target){
  if(skill.kind==='pull'){
   const ln=lineInfo(anchor,target),step=ln?ln.cells[0]:null;
   if(!step||game.get(step)){toast('Невозможно подтянуть фигуру: клетка рядом со стендом занята.');return false;}
-  const piece=game.remove(target);game.put(piece,step);
+  const piece=game.remove(target);if(!piece||!game.put(piece,step)){if(piece)game.put(piece,target);toast('На выбранную клетку нельзя переместить эту фигуру.');return false;}
   if(game.in_check()){game.remove(step);game.put(piece,target);toast('Такое перемещение оставит короля под шахом.');return false;}
   if(standPawn[enemy]===target)standPawn[enemy]=step;
   capturedPieces[enemy]=capturedPieces[enemy]||[];
@@ -416,8 +416,9 @@ function finishGame(){
  }
 }
 function beginMode(next){
+ const previousStands=deep(standBySide);
  mode=next;game.reset();busy=false;selected=null;legal=[];aiming=null;flipped=false;
- standBySide={w:'star',b:'world'};standPawn={w:'e2',b:'e7'};
+ standBySide={w:previousStands.w||'star',b:next==='ai'?'world':(previousStands.b||'world')};standPawn={w:'e2',b:'e7'};
  used={w:{},b:{}};abilityUsedTurn={w:false,b:false};effects=[];
  capturedPieces={w:[],b:[]};log=[];lastMove=null;plyCount=0;awarded=false;ratingApplied=false;annotations=[];markStart=null;standOwner='w';snapshots=[];
  saveSnapshot();render();status(next==='ai'?'Выбери стенд и начинай партию с компьютером.':'Выбери стенд для белых и чёрных.','ok');
