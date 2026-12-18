@@ -591,6 +591,7 @@ function renderSkills(){
   const btn=document.createElement('button');btn.type='button';btn.className='skill-btn';btn.textContent=ready?'АКТИВИРОВАТЬ АВТОПОБЕДУ':'ЗАРЯДКА УЛЬТЫ';btn.disabled=!ready||isAIMove()||game.game_over();btn.addEventListener('click',()=>activateHeavenUltimate(side));
   ult.append(heading,desc,btn);host.append(ult);
  }
+ $('skillStandName').textContent=stand.name;
  $('skillStandIcon').textContent=stand.icon;
  $('anchorLabel').textContent=pawnAnchor(side)||'ПОТЕРЯНА';
  $('activeEffects').innerHTML='';
