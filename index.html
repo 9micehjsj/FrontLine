@@ -64,7 +64,7 @@ button,select{font:inherit}button:focus-visible,select:focus-visible,[tabindex]:
  <section class="elo-panel" aria-label="Настройки рейтинга">
   <div class="elo-control"><label for="playerElo">ТВОЙ СТАРТОВЫЙ ELO</label><select id="playerElo"></select></div>
   <div class="elo-control"><label for="aiElo">СИЛА КОМПЬЮТЕРА</label><select id="aiElo"></select></div>
-  <div class="elo-help">Выбранный ELO — стартовый рейтинг профиля. После игры против компьютера рейтинг меняется по результату; сила бота — приблизительная настройка сложности.</div>
+  <div class="elo-help">Выбранный ELO — стартовый рейтинг профиля. После игры против компьютера рейтинг меняется по результату; сила бота — приблизительная настройка сложности (<b id="aiEloText">900</b> ELO).</div>
  </section>
  <div class="player-strip">
   <div class="player-id"><div class="player-orb">◈</div><div class="player-copy"><b id="blackName">КОМПЬЮТЕР</b><small id="blackStandName">THE WORLD</small></div></div>
@@ -91,7 +91,7 @@ button,select{font:inherit}button:focus-visible,select:focus-visible,[tabindex]:
   <div class="stand-note"><span>Стенд привязан к одной пешке.</span><span>Выбери до первого хода.</span></div>
  </section>
  <section class="panel">
-  <div class="panel-head"><h2>Способности стенда</h2><span class="panel-kicker">2 УМЕНИЯ</span></div>
+  <div class="panel-head"><h2>Способности стенда</h2><span class="panel-kicker" id="turnName">ХОД БЕЛЫХ · 2 УМЕНИЯ</span></div>
   <div class="stand-profile"><div class="profile-icon" id="skillStandIcon">✦</div><div class="profile-copy"><b id="skillStandName">Star Platinum</b><small>Точка силы: особая пешка</small></div><div class="anchor-tag" id="anchorLabel">e2</div></div>
   <div class="skill-list" id="skillList"></div>
  </section>
