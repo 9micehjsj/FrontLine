@@ -414,7 +414,7 @@ function aiTrySkill(){
    if(hits.length){captureBySkill(side,skill,hits);return true;}
   }
   if(skill.kind==='freeze'&&!effects.some(e=>e.owner==='b')){
-   applyEffectSkill(side,slot,skill,{type:'freeze',blockedTypes:skill.blockedTypes,remaining:skill.duration||2});return true;
+   applyEffectSkill(side,slot,skill,{type:'freeze',blockedTypes:skill.blockedTypes,remaining:skill.duration||1,grantMoves:skill.grantMoves||0});return true;
   }
   if(skill.kind==='reveal'){applyEffectSkill(side,slot,skill,{type:'reveal',remaining:1});return true;}
   if(skill.kind==='zoneShield'&&zoneFriendly(side,skill.range).length>1){
