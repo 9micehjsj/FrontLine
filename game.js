@@ -204,7 +204,7 @@ function confirmSkill(side,slot,skill,impactSquares){
  saveSnapshot();render();status(skill.name+' активирована. Теперь сделай обычный шахматный ход.','ok');
 }
 function captureBySkill(side,skill,targets){
- const valid=[...new Set(targets)].filter(s=>{const p=game.get(s);return p&&p.color!==side&&p.type!=='k';});
+ const valid=[...new Set(targets)].filter(s=>{const p=game.get(s);const warded=effects.some(e=>e.targetSide===side&&e.protectedSquares&&e.protectedSquares.includes(s));return p&&p.color!==side&&p.type!=='k'&&!warded;});
  if(!valid.length){toast('В зоне способности нет подходящих фигур.');return false;}
  const before=deep(capturedPieces),oldPawn=deep(standPawn),removed=[];
  valid.forEach(s=>{const p=game.remove(s);if(p){removed.push({square:s,piece:deep(p)});noteCapture(p,s);}});
@@ -540,7 +540,6 @@ $('newGame').addEventListener('click',startNewGame);
 $('undo').addEventListener('click',undoAction);
 $('flip').addEventListener('click',()=>{flipped=!flipped;render();});
 $('clearMarks').addEventListener('click',()=>{annotations=[];markStart=null;renderAnnotations();});
-$('skillList').addEventListener('click',e=>{const b=e.target.closest('.skill-btn');if(b){const cards=[...$('skillList').querySelectorAll('.skill-card')];const slot=cards.indexOf(b.closest('.skill-card'));if(slot>=0)activateSkill(slot);}});
 $('playerElo').addEventListener('change',e=>{playerElo=Number(e.target.value);persist('jojoPlayerElo',playerElo);renderElo();status('Твой стартовый ELO установлен: '+playerElo+'.','ok');});
 $('aiElo').addEventListener('change',e=>{aiElo=Number(e.target.value);persist('jojoAiElo',aiElo);renderElo();status('Выбран уровень компьютера: '+aiElo+' ELO.','ok');});
 document.querySelectorAll('[data-seat]').forEach(b=>b.addEventListener('click',()=>{if(mode!=='local'||plyCount>0)return;standOwner=b.dataset.seat;renderStands();renderSkills();}));
