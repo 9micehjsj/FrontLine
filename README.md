@@ -24,7 +24,7 @@ Every Stand has two abilities. Each ability recharges after four of that player'
 | Star Platinum | **Star Finger** — remove one enemy piece within a 3-square radius. | **ORA ORA BARRAGE** — hit the three squares directly in front of the Stand Pawn. |
 | Star Platinum: The World | **Star Finger: Impact** — hit a selected 2×2 area within range. | **Time Stop** — restricts the opponent to pawn and king moves for two opponent turns. |
 | The World | **Time Skip** — teleport the Stand Pawn to an empty square within 2 squares. | **World Time** — temporarily locks the opponent's queen and rooks. |
-| The World Over Heaven | **Reality Rewrite** — remove one enemy piece within 4 squares. | **Heaven Ascended** — dash the Stand Pawn up to 3 squares and protect it for one opponent turn. |
+| The World Over Heaven | **Heaven Time Stop** — restrict the opponent to pawn and king moves for three opponent turns. | **Heaven Restore** — revive the most recently captured friendly piece. Its ultimate unlocks after 50 of its owner's moves and grants an instant win. |
 | Crazy Diamond | **Restoration** — revive the last friendly piece lost on an adjacent empty square. | **Crazy Pulse** — protect friendly pieces within 2 squares for one opponent turn. |
 | Killer Queen | **Bomb Trap** — place an invisible trap; an enemy landing there triggers a 2×2 blast. | **Sheer Heart Attack** — summon an autonomous, invulnerable marker that hunts a selected enemy piece once per owner's turn; stepping onto it also triggers its blast. |
 | King Crimson | **Epitaph** — reveal the opponent's available destination squares for the next turn. | **Time Erase** — move the Stand Pawn to an empty square within 2 squares. |
