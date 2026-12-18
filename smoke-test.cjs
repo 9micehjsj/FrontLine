@@ -65,6 +65,8 @@ function skillButton(document, index) {
   clickSquare(document, 'd5');
   assert(!document.querySelector('.square[data-square="d5"] .piece'), 'Star Finger should remove the selected enemy piece');
   assert(document.querySelector('.square[data-square="e4"] .stand-sigil'), 'Stand Pawn skin should follow the moved pawn');
+  console.log('DEBUG skills after Star Finger:', document.querySelectorAll('.skill-btn').length, document.getElementById('skillList').innerHTML, runtimeErrors);
+  assert(document.querySelectorAll('.skill-btn').length===2, 'two skill buttons should remain after Star Finger');
   assert(document.querySelectorAll('.skill-btn')[0].disabled, 'used Star Finger should be disabled');
   move(document, 'g1', 'f3');
 
