@@ -20,6 +20,14 @@ jobs:
           node-version: 20
       - name: Parse game JavaScript
         run: node --check game.js
+      - name: Install browser smoke-test dependency
+        run: |
+          npm init -y
+          npm install --no-save jsdom@22
+      - name: Download pinned chess.js engine
+        run: curl --fail --silent --show-error --location https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js --output /tmp/chess.min.js
+      - name: Run browser DOM smoke tests
+        run: node smoke-test.cjs
       - name: Check HTML script blocks
         run: |
           node <<'NODE'
