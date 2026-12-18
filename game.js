@@ -107,8 +107,9 @@ function updateProtectedSquares(mover,from,to){
 }
 function noteCapture(piece,sq){
  if(!piece||piece.type==='k')return;
- capturedPieces[piece.color].push({piece:deep(piece),square:sq});
- if(standPawn[piece.color]===sq)standPawn[piece.color]=null;
+ const isStand=standPawn[piece.color]===sq;
+ capturedPieces[piece.color].push({piece:deep(piece),square:sq,isStand});
+ if(isStand)standPawn[piece.color]=null;
 }
 function updateStandPawn(mover,from,to){
  if(standPawn[mover]===from)standPawn[mover]=to;
@@ -180,6 +181,17 @@ function zoneFriendly(side,radius){
  const anchor=pawnAnchor(side);return nearSquares(anchor,radius,(s,p)=>p&&p.color===side&&p.type!=='k');
 }
 function isValidTarget(s,skill,side){return skillTargets(skill,side).includes(s);}
+function skillReady(side,skill){
+ if(skill.kind==='cone')return coneCells(side).some(s=>{const p=game.get(s);return p&&p.color===other(side)&&p.type!=='k';});
+ if(skill.kind==='revive')return capturedPieces[side].length>0&&skillTargets(skill,side).length>0;
+ if(skill.kind==='zoneShield')return zoneFriendly(side,skill.range).length>0;
+ const targets=skillTargets(skill,side);
+ if(skill.kind==='area2')return targets.some(s=>area2(s).some(q=>{const p=game.get(q);return p&&p.color===other(side)&&p.type!=='k';}));
+ if(skill.kind==='area3')return targets.some(s=>area3(s).some(q=>{const p=game.get(q);return p&&p.color===other(side)&&p.type!=='k';}));
+ if(['strike','line','pull','lockPiece'].includes(skill.kind))return targets.length>0;
+ if(['teleport','dashShield','createPawn','blockFile','protect','trap'].includes(skill.kind))return targets.length>0;
+ return true;
+}
 function markSkillUsed(side,slot){
  used[side][slot]=true;abilityUsedTurn[side]=true;aiming=null;selected=null;legal=[];
 }
@@ -254,6 +266,7 @@ function activateTargetedSkill(side,slot,skill,target){
   const list=capturedPieces[side],record=list.pop();if(!record)return false;
   if(!game.put(record.piece,target)){list.push(record);toast('Эту фигуру нельзя восстановить на выбранной клетке.');return false;}
   if(game.in_check()){game.remove(target);list.push(record);toast('Восстановление оставит короля под шахом.');return false;}
+  if(record.isStand)standPawn[side]=target;
   confirmSkill(side,slot,skill,[target]);return true;
  }
  if(skill.kind==='createPawn'){
@@ -278,6 +291,7 @@ function activateTargetedSkill(side,slot,skill,target){
 function activateSkill(slot){
  const side=game.turn(),skill=getSkill(side,slot);
  if(!canUseSkill(side,slot)){toast(!pawnAnchor(side)?'Особая пешка потеряна — стенд не может проявиться.':abilityUsedTurn[side]?'В этом ходу способность уже применена.':'Эта способность уже использована.');return;}
+ if(!skillReady(side,skill)){toast('Сейчас для этой способности нет подходящих целей.');return;}
  if(aiming){aiming=null;render();status('Выбор цели отменён.');return;}
  if(['cone','freeze','reveal','zoneShield'].includes(skill.kind)){
   if(skill.kind==='cone'){
@@ -489,7 +503,7 @@ function renderStands(){
 function renderSkills(){
  const side=game.turn(),stand=standFor(side),host=$('skillList');host.innerHTML='';
  stand.skills.forEach((skill,slot)=>{
-  const usedNow=!!used[side][slot],active=aiming&&aiming.slot===slot&&aiming.side===side,available=canUseSkill(side,slot);
+  const usedNow=!!used[side][slot],active=aiming&&aiming.slot===slot&&aiming.side===side,available=canUseSkill(side,slot)&&skillReady(side,skill);
   const card=document.createElement('div');card.className='skill-card'+(active?' targeting':'');
   const top=document.createElement('div');top.className='skill-top';
   const num=document.createElement('span');num.className='skill-num';num.textContent='0'+(slot+1);
@@ -497,7 +511,7 @@ function renderSkills(){
   const charge=document.createElement('span');charge.className='charge '+(usedNow?'spent':'');charge.textContent=usedNow?'ИСПОЛЬЗОВАНО':'1 ЗАРЯД';
   top.append(num,title,charge);
   const desc=document.createElement('p');desc.className='skill-desc';desc.textContent=skill.desc;
-  const button=document.createElement('button');button.type='button';button.className='skill-btn'+(active?' active':'');button.textContent=active?'ОТМЕНИТЬ ВЫБОР':usedNow?'ЗАРЯД ИЗРАСХОДОВАН':abilityUsedTurn[side]?'УЖЕ ИСПОЛЬЗОВАНО В ЭТОМ ХОДУ':'АКТИВИРОВАТЬ';
+  const button=document.createElement('button');button.type='button';button.className='skill-btn'+(active?' active':'');button.textContent=active?'ОТМЕНИТЬ ВЫБОР':usedNow?'ЗАРЯД ИЗРАСХОДОВАН':abilityUsedTurn[side]?'УЖЕ ИСПОЛЬЗОВАНО В ЭТОМ ХОДУ':skillReady(side,skill)?'АКТИВИРОВАТЬ':'НЕТ ЦЕЛЕЙ';
   button.disabled=(!available&&!active)||isAIMove()||game.game_over();
   button.addEventListener('click',()=>activateSkill(slot));
   card.append(top,desc,button);host.append(card);
