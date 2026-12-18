@@ -354,11 +354,11 @@ function completeMove(from,to){
  lastMove={from,to};plyCount++;if(standBySide[side]==='twoh')heavenCharge[side]++;addMoveLog(move.san,side,'move');
  expireEffectsAfterMove(side);abilityUsedTurn[other(side)]=false;applyBonusMove(side);
  selected=null;legal=[];aiming=null;
- saveSnapshot();render();afterMove();
+ saveSnapshot();render();afterMove(side);
 }
-function afterMove(){
+function afterMove(mover){
  if(game.game_over()){finishGame();return;}
- advanceSheerHeart(game.turn()==='w'?'b':'w');
+ advanceSheerHeart(mover);
  if(mode==='ai'&&game.turn()==='b'){busy=true;status('Компьютер выбирает ход…');setTimeout(aiTurn,420);return;}
  status(game.in_check()?'ШАХ! Найди ответ.':'Ход '+sideName(game.turn())+'.','ok');
 }
