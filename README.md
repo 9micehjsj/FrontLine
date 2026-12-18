@@ -1,43 +1,45 @@
-# JOJO Chess — Stand Battle
+# JOJO Chess — Битва стендов
 
-A JoJo-inspired browser chess prototype with a custom Stand ability system.
+Браузерная шахматная игра по мотивам JoJo с оригинальной системой способностей стендов.
 
-## Run locally
+## Как запустить
 
-Open [index.html](./index.html) in a modern browser. The chess rules engine is loaded from cdnjs, so an internet connection is required.
+Открой [index.html](./index.html) в современном браузере. Шахматный движок chess.js загружается с cdnjs, поэтому для игры требуется подключение к интернету.
 
-## Game modes
+## Режимы игры
 
-- **VS Computer** — play as White against a lightweight move-selection AI.
-- **Local Duel** — two people can play on the same device, taking turns.
+- **С компьютером** — игра белыми против простого компьютерного соперника.
+- **Локальная дуэль** — два игрока ходят по очереди на одном устройстве.
 
-## Stand roster
+## Стенды и способности
 
-Every Stand has one ability charge per match. Activating an ability does not consume your normal chess move. Effects are designed to last for one opponent turn unless stated otherwise, and a restriction is cancelled if it would leave the opponent with no legal move.
+У каждого стенда один заряд способности на партию. Активация способности не заменяет обычный шахматный ход. Эффекты обычно действуют один ход соперника; ограничение автоматически снимается, если иначе у него не останется легального хода.
 
-| Stand | Ability | Effect |
+| Стенд | Способность | Эффект |
 |---|---|---|
-| Star Platinum | ORA Guard | Protect one friendly non-king piece from capture for the opponent's next turn. |
-| Star Platinum: The World | Time Stop | Prevent captures for the opponent's next turn. |
-| The World | Clock Pressure | Seal the opponent's queen for one turn. |
-| The World Over Heaven | Reality Rewrite | Seal one selected enemy non-king piece for one turn. |
-| Crazy Diamond | Restoration | If a piece is captured on the opponent's next turn, restore a pawn on the first free square of the owner's home rank. |
-| Killer Queen | Bites the Dust | Block one selected empty square for the opponent's next turn. |
-| King Crimson | Epitaph | Reveal the opponent's legal destination squares for their next turn. |
-| Hierophant Green | Emerald Net | Block one selected file for the opponent's next turn. |
-| Gold Experience | Life Giver | Protect one selected friendly pawn for the opponent's next two turns. |
-| Silver Chariot | Rapier Lock | Prevent the opponent's knights from moving for one turn. |
-| Sticky Fingers | Zipper Seal | Prevent the opponent's rooks from moving for one turn. |
+| Star Platinum | ORA Guard | Защищает выбранную свою фигуру (кроме короля) от взятия на следующий ход соперника. |
+| Star Platinum: The World | Time Stop | Запрещает сопернику брать фигуры на следующий ход. |
+| The World | Clock Pressure | Блокирует перемещение ферзя соперника на один ход. |
+| The World Over Heaven | Reality Rewrite | Блокирует выбранную фигуру соперника на один ход. |
+| Crazy Diamond | Restoration | Если соперник возьмёт фигуру на следующем ходу, восстанавливает пешку на первой свободной клетке своей начальной горизонтали. |
+| Killer Queen | Bites the Dust | Закрывает выбранную пустую клетку на следующий ход соперника. |
+| King Crimson | Epitaph | Показывает все легальные клетки назначения соперника на его следующий ход. |
+| Hierophant Green | Emerald Net | Закрывает выбранную вертикаль для перемещения соперника на один ход. |
+| Gold Experience | Life Giver | Защищает выбранную пешку от взятия в течение двух следующих ходов соперника. |
+| Silver Chariot | Rapier Lock | Запрещает коням соперника ходить на один ход. |
+| Sticky Fingers | Zipper Seal | Запрещает ладьям соперника ходить на один ход. |
 
-## Other features
+## Что уже реализовано
 
-- Legal chess moves powered by chess.js, including check, checkmate, castling and promotion.
-- Click-to-move and drag-and-drop.
-- Legal-move highlights, last-move highlights and move history.
-- Undo, board flip and right-click arrows/circles.
-- Local coin counter saved in browser storage.
-- Responsive dark interface with a unified visual theme.
+- Легальные шахматные ходы на базе chess.js: шах, мат, рокировка и превращение пешки.
+- Ходы кликом и перетаскиванием.
+- Подсветка возможных ходов и последнего хода.
+- История партии, отмена хода и переворот доски.
+- Стрелки и круги правой кнопкой мыши.
+- Счётчик монет, сохраняемый в браузере.
+- Адаптивный тёмный интерфейс в едином стиле.
+- GitHub Actions проверяет синтаксис встроенного JavaScript при push и pull request в main.
 
-## Current limitations
+## Ограничения текущей версии
 
-This is a **prototype**, not a finished online chess service. The computer player uses a simple heuristic and is not Stockfish. Online matchmaking, accounts, cloud saves, ranked ELO, a shop and cross-device progression are not implemented. Stand artwork is represented by original abstract emblems rather than official character illustrations.
+Это **прототип**, а не готовый онлайн-сервис. Компьютер использует простой алгоритм выбора ходов и не является Stockfish. Онлайн-матчмейкинг, аккаунты, облачные сохранения, рейтинговый ELO, магазин и синхронизация прогресса между устройствами пока не реализованы. Стенды показаны оригинальными абстрактными эмблемами, а не официальными иллюстрациями персонажей.
