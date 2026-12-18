@@ -35,7 +35,7 @@ function skillButton(document, index) {
   const chessSource = fs.readFileSync('/tmp/chess.min.js', 'utf8');
   const virtualConsole = new VirtualConsole();
   const runtimeErrors = [];
-  virtualConsole.on('jsdomError', error => runtimeErrors.push(error.message));
+  virtualConsole.on('jsdomError', error => runtimeErrors.push(error.stack || error.message));
   const dom = new JSDOM(html, {
     url: 'https://jojo-chess.local/',
     runScripts: 'outside-only',
@@ -44,6 +44,7 @@ function skillButton(document, index) {
   });
   const window = dom.window;
   const document = window.document;
+  window.addEventListener('error', event => runtimeErrors.push(event.error && event.error.stack ? event.error.stack : String(event.message)));
   window.eval(chessSource);
   assert(typeof window.Chess === 'function', 'chess.js global did not load');
   window.eval(gameSource);
