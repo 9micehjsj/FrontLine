@@ -17,16 +17,16 @@ Each side has exactly one marked Stand Pawn at the start of a match (White: e2, 
 
 ## Stand roster and abilities
 
-Every Stand has two abilities. Each ability has one charge per match, and only one ability can be cast during a player's turn. Casting an ability does not spend the normal chess move. Abilities cannot target a king, and a damaging ability is cancelled if it would leave the caster's own king in check.
+Every Stand has two abilities. Each ability recharges after four of that player's own chess moves; only one ability can be cast during a player's turn. Casting an ability does not spend the normal chess move. Abilities cannot target a king, and a damaging ability is cancelled if it would leave the caster's own king in check.
 
 | Stand | Ability 1 | Ability 2 |
 |---|---|---|
 | Star Platinum | **Star Finger** — remove one enemy piece within a 3-square radius. | **ORA ORA BARRAGE** — hit the three squares directly in front of the Stand Pawn. |
-| Star Platinum: The World | **Star Finger: Impact** — hit a selected 2×2 area within range. | **Time Stop** — temporarily restricts the opponent to pawn and king moves. |
-| The World | **MUDA Finger** — strike one enemy piece within 2 squares. | **World Time** — temporarily locks the opponent's queen and rooks. |
+| Star Platinum: The World | **Star Finger: Impact** — hit a selected 2×2 area within range. | **Time Stop** — restricts the opponent to pawn and king moves for two opponent turns. |
+| The World | **Time Skip** — teleport the Stand Pawn to an empty square within 2 squares. | **World Time** — temporarily locks the opponent's queen and rooks. |
 | The World Over Heaven | **Reality Rewrite** — remove one enemy piece within 4 squares. | **Heaven Ascended** — dash the Stand Pawn up to 3 squares and protect it for one opponent turn. |
 | Crazy Diamond | **Restoration** — revive the last friendly piece lost on an adjacent empty square. | **Crazy Pulse** — protect friendly pieces within 2 squares for one opponent turn. |
-| Killer Queen | **Bomb Tag** — lock one enemy piece for its next turn. | **Sheer Heart Attack** — strike a selected 3×3 area. |
+| Killer Queen | **Bomb Trap** — place an invisible trap; an enemy landing there triggers a 2×2 blast. | **Sheer Heart Attack** — summon an autonomous, invulnerable marker that hunts a selected enemy piece once per owner's turn; stepping onto it also triggers its blast. |
 | King Crimson | **Epitaph** — reveal the opponent's available destination squares for the next turn. | **Time Erase** — move the Stand Pawn to an empty square within 2 squares. |
 | Hierophant Green | **Emerald Splash** — hit the first enemy piece on a clear rank, file, or diagonal line. | **Emerald Barrier** — protect nearby friendly pieces for one opponent turn. |
 | Gold Experience | **Life Giver** — create one friendly pawn on an adjacent empty square (maximum eight pawns). | **Golden Guard** — protect nearby friendly pieces for one opponent turn. |
@@ -49,7 +49,7 @@ A restriction is cancelled if it would leave the affected player with no legal m
 - Legal move highlights, move history, undo and board flip.
 - Right-click arrows and circles.
 - Local coin counter.
-- Stand-specific sound effects synthesized with the Web Audio API, with an on/off control and no external audio assets.
+- Stand-specific sound effects synthesized with the Web Audio API, ability shout captions, a full-board animated clock for time-stop abilities, and an on/off control. No copyrighted anime voice recordings are embedded.
 - Animated piece arrivals, glowing target squares, Stand-specific impact rings, board flashes and subtle screen shakes.
 - Stand-specific color effects, target highlighting and a unified responsive interface.
 - GitHub Actions checks JavaScript syntax and runs browser-DOM smoke tests for the board, key Stand abilities, Stand Pawn skin tracking and ELO selectors.
