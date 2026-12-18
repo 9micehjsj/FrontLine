@@ -57,7 +57,7 @@ const STANDS=[
 const game=new Chess();
 let mode='ai',busy=false,flipped=false,selected=null,legal=[],aiming=null,standOwner='w';
 let standBySide={w:'star',b:'world'},standPawn={w:'e2',b:'e7'};
-let used={w:{},b:{}},cooldowns={w:{},b:{}},abilityUsedTurn={w:false,b:false},effects=[];
+let used={w:{},b:{}},cooldowns={w:{},b:{}},abilityUsedTurn={w:false,b:false},bonusMoves={w:0,b:0},effects=[];
 let capturedPieces={w:[],b:[]},log=[],lastMove=null,plyCount=0,heavenCharge={w:0,b:0},ultimateWinner=null,awarded=false,ratingApplied=false;
 let playerElo=readNumber('jojoPlayerElo',500),aiElo=readNumber('jojoAiElo',900);
 let snapshots=[],annotations=[],markStart=null,toastTimer=null;
@@ -74,8 +74,8 @@ function dist(a,b){const x=pos(a),y=pos(b);return Math.max(Math.abs(x.r-y.r),Mat
 function pieceValue(t){return ({p:1,n:3,b:3,r:5,q:9,k:100})[t]||0;}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500);}
 function status(msg,kind){const el=$('status');el.textContent=msg;el.className='status '+(kind||'');}
-function saveSnapshot(){snapshots.push({fen:game.fen(),mode,flipped,standBySide:deep(standBySide),standPawn:deep(standPawn),used:deep(used),cooldowns:deep(cooldowns),abilityUsedTurn:deep(abilityUsedTurn),effects:deep(effects),capturedPieces:deep(capturedPieces),log:deep(log),lastMove:deep(lastMove),plyCount,heavenCharge:deep(heavenCharge),ultimateWinner,playerElo,awarded,ratingApplied});if(snapshots.length>120)snapshots.shift();}
-function restoreSnapshot(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;standBySide=deep(s.standBySide);standPawn=deep(s.standPawn);used=deep(s.used);cooldowns=deep(s.cooldowns||{w:{},b:{}});abilityUsedTurn=deep(s.abilityUsedTurn);effects=deep(s.effects);capturedPieces=deep(s.capturedPieces);log=deep(s.log);lastMove=deep(s.lastMove);plyCount=s.plyCount;heavenCharge=deep(s.heavenCharge||{w:0,b:0});ultimateWinner=s.ultimateWinner||null;playerElo=s.playerElo;awarded=s.awarded;ratingApplied=s.ratingApplied;selected=null;legal=[];aiming=null;busy=false;render();status('Последнее действие отменено.','ok');if(window.JojoAudio)window.JojoAudio.play('undo');}
+function saveSnapshot(){snapshots.push({fen:game.fen(),mode,flipped,standBySide:deep(standBySide),standPawn:deep(standPawn),used:deep(used),cooldowns:deep(cooldowns),abilityUsedTurn:deep(abilityUsedTurn),bonusMoves:deep(bonusMoves),effects:deep(effects),capturedPieces:deep(capturedPieces),log:deep(log),lastMove:deep(lastMove),plyCount,heavenCharge:deep(heavenCharge),ultimateWinner,playerElo,awarded,ratingApplied});if(snapshots.length>120)snapshots.shift();}
+function restoreSnapshot(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;standBySide=deep(s.standBySide);standPawn=deep(s.standPawn);used=deep(s.used);cooldowns=deep(s.cooldowns||{w:{},b:{}});abilityUsedTurn=deep(s.abilityUsedTurn);bonusMoves=deep(s.bonusMoves||{w:0,b:0});effects=deep(s.effects);capturedPieces=deep(s.capturedPieces);log=deep(s.log);lastMove=deep(s.lastMove);plyCount=s.plyCount;heavenCharge=deep(s.heavenCharge||{w:0,b:0});ultimateWinner=s.ultimateWinner||null;playerElo=s.playerElo;awarded=s.awarded;ratingApplied=s.ratingApplied;selected=null;legal=[];aiming=null;busy=false;render();status('Последнее действие отменено.','ok');if(window.JojoAudio)window.JojoAudio.play('undo');}
 function syncEngineAfterBoardEdit(){const fen=game.fen();if(!game.load(fen))throw new Error('Unable to reload edited chess position: '+fen);}
 function baseMoves(){return game.moves({verbose:true});}
 function captureSquare(m){return String(m.flags||'').includes('e')?m.to[0]+m.from[1]:m.to;}
@@ -239,6 +239,7 @@ function captureBySkill(side,skill,targets){
 }
 function activeSlot(skill){return standFor(game.turn()).skills.findIndex(s=>s.id===skill.id);}
 function applyEffectSkill(side,slot,skill,effect,impactSquares){
+ if(effect.type==='freeze')bonusMoves[side]=Math.max(bonusMoves[side]||0,(effect.remaining||1)-1);
  effectAdd({owner:side,targetSide:other(side),remaining:effect.remaining||1,ability:skill.name,fx:skill.fx,...effect});
  confirmSkill(side,slot,skill,(impactSquares&&impactSquares.length?impactSquares:[pawnAnchor(side)]).filter(Boolean));return true;
 }
@@ -333,6 +334,7 @@ function activateSkill(slot){
  }
  aiming={side,slot,skill};selected=null;legal=[];render();status('Выбери подсвеченную клетку для '+skill.name+'.','target');
 }
+function applyBonusMove(side){if((bonusMoves[side]||0)>0&&!game.game_over()){bonusMoves[side]--;const parts=game.fen().split(' ');parts[1]=side;if(!game.load(parts.join(' ')))throw new Error('Unable to apply Time Stop bonus move.');return true;}return false;}
 function completeMove(from,to){
  if(busy||game.game_over())return;
  const side=game.turn(),allowed=legalMoves();
@@ -350,7 +352,7 @@ function completeMove(from,to){
  updateProtectedSquares(side,from,to);updateStandPawn(side,from,to);
  if(standPawn[other(side)]===capSq&&move.captured)standPawn[other(side)]=null;
  lastMove={from,to};plyCount++;if(standBySide[side]==='twoh')heavenCharge[side]++;addMoveLog(move.san,side,'move');
- expireEffectsAfterMove(side);abilityUsedTurn[other(side)]=false;
+ expireEffectsAfterMove(side);abilityUsedTurn[other(side)]=false;applyBonusMove(side);
  selected=null;legal=[];aiming=null;
  saveSnapshot();render();afterMove();
 }
@@ -464,9 +466,10 @@ function aiTurn(){
  updateProtectedSquares(side,m.from,m.to);updateStandPawn(side,m.from,m.to);
  if(standPawn.w===capSq&&move.captured)standPawn.w=null;
  lastMove={from:m.from,to:m.to};plyCount++;if(standBySide[side]==='twoh')heavenCharge[side]++;addMoveLog(move.san,side,'move');
- expireEffectsAfterMove(side);abilityUsedTurn.w=false;advanceSheerHeart(side);busy=false;saveSnapshot();render();
- if(game.game_over()){finishGame();return;}
- status(game.in_check()?'ШАХ! Твой король под атакой.':'Твой ход.','ok');
+ expireEffectsAfterMove(side);abilityUsedTurn.w=false;applyBonusMove(side);advanceSheerHeart(side);saveSnapshot();render();
+ if(game.game_over()){busy=false;finishGame();return;}
+ if(game.turn()==='b'){busy=true;status('Компьютер продолжает ход во время остановки времени…');setTimeout(aiTurn,260);return;}
+ busy=false;status(game.in_check()?'ШАХ! Твой король под атакой.':'Твой ход.','ok');
 }
 function eloOptions(select,value){
  select.innerHTML='';ELO_STEPS.forEach(n=>{const o=document.createElement('option');o.value=String(n);o.textContent=n+' ELO';select.append(o);});
@@ -506,7 +509,7 @@ function beginMode(next){
  const previousStands=deep(standBySide);
  mode=next;game.reset();busy=false;selected=null;legal=[];aiming=null;flipped=false;
  standBySide={w:previousStands.w||'star',b:next==='ai'?'world':(previousStands.b||'world')};standPawn={w:'e2',b:'e7'};
- used={w:{},b:{}};cooldowns={w:{},b:{}};abilityUsedTurn={w:false,b:false};effects=[];heavenCharge={w:0,b:0};ultimateWinner=null;
+ used={w:{},b:{}};cooldowns={w:{},b:{}};abilityUsedTurn={w:false,b:false};bonusMoves={w:0,b:0};effects=[];heavenCharge={w:0,b:0};ultimateWinner=null;
  capturedPieces={w:[],b:[]};log=[];lastMove=null;plyCount=0;awarded=false;ratingApplied=false;annotations=[];markStart=null;standOwner='w';snapshots=[];
  saveSnapshot();render();status(next==='ai'?'Выбери стенд и начинай партию с компьютером.':'Выбери стенд для белых и чёрных.','ok');
 }
