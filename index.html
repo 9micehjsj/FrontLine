@@ -125,7 +125,7 @@ const sideName=s=>s==='w'?'WHITE':'BLACK';
 const opposite=s=>s==='w'?'b':'w';
 const standFor=s=>STANDS.find(x=>x.id===standBySide[s])||STANDS[0];
 function notify(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2400)}
-function say(msg,good=false){statusEl.innerHTML='';const b=document.createElement('strong');b.textContent=good?'READY':'NOTICE';statusEl.append(b,document.createTextNode(' · '+msg))}
+function say(msg,good=false){statusEl.innerHTML='';const b=document.createElement('strong');b.textContent=good?'ГОТОВО':'ВНИМАНИЕ';statusEl.append(b,document.createTextNode(' · '+msg))}
 function captureState(){return {fen:game.fen(),mode,flipped,used:clone(used),standBySide:clone(standBySide),standOwner,effect:clone(effect),log:log.slice(),lastMove:clone(lastMove),coins,awarded}}
 function saveState(){snapshots.push(captureState());if(snapshots.length>100)snapshots.shift()}
 function restoreState(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;used=clone(s.used);standBySide=clone(s.standBySide);standOwner=s.standOwner;effect=clone(s.effect);log=s.log.slice();lastMove=clone(s.lastMove);coins=s.coins;awarded=s.awarded;abilityTarget=null;selected=null;legal=[];busy=false;render();say('Последнее действие отменено.')}
@@ -152,7 +152,7 @@ function filteredMoves(){
 function targetPrompt(){if(!abilityTarget)return '';return abilityTarget.target==='own'?'Выбери свою фигуру (кроме короля).':abilityTarget.target==='pawn'?'Выбери свою пешку.':abilityTarget.target==='enemy'?'Выбери чужую фигуру (кроме короля).':abilityTarget.target==='empty'?'Выбери пустую клетку.':'Выбери клетку в вертикали, которую нужно закрыть.'}
 function setAbilityEffect(stand,extra={}){
  const owner=game.turn(),targetSide=opposite(owner);
- effect={type:stand.kind,owner,targetSide,name:stand.name,ability:stand.ability,...extra};
+ effect={type:stand.kind,owner,targetSide,name:stand.name,ability:stand.ability,...(stand.kind==='longShield'?{remaining:2}:{}),...extra};
  used[owner]=true;abilityTarget=null;selected=null;legal=[];
  saveState();render();say('Способность '+stand.ability+' активирована. Теперь сделай обычный ход.',true);notify(stand.ability+' активирована — твой ход продолжается.');
 }
@@ -295,20 +295,20 @@ function renderAbility(){
  const side=game.turn(),stand=standFor(side),aiTurn=mode==='ai'&&side==='b',usedNow=used[side];
  $('abilityName').textContent=stand.ability;$('abilityType').textContent=stand.type;
  $('abilityDesc').textContent=stand.desc;
- $('abilityUses').textContent=usedNow?'Charge spent':'1 charge available';
+ $('abilityUses').textContent=usedNow?'Заряд израсходован':'Заряд доступен';
  const btn=$('abilityBtn');btn.disabled=busy||game.game_over()||usedNow||aiTurn;
  btn.textContent=usedNow?'ИСПОЛЬЗОВАНО':abilityTarget?'ОТМЕНИТЬ ВЫБОР':'ACTIVATE ABILITY';
- if(abilityTarget){btn.textContent='CANCEL TARGETING';btn.disabled=busy;}
+ if(abilityTarget){btn.textContent='ОТМЕНИТЬ ВЫБОР';btn.disabled=busy;}
  const banner=$('effectBanner');
  if(effect){
   banner.classList.add('show');
   const target=effect.targetSide==='w'?'White':'Black';
-  let text=effect.ability+' is active for '+target+'.';
-  if(effect.type==='shield'||effect.type==='longShield')text+=' Protected square: '+effect.square+'.';
-  if(effect.type==='blockSquare')text+=' Sealed square: '+effect.square+'.';
-  if(effect.type==='blockFile')text+=' Sealed file: '+effect.file+'.';
-  if(effect.type==='lockPiece')text+=' Sealed piece on: '+effect.square+'.';
-  if(effect.type==='longShield')text+=' Remaining enemy turns: '+effect.remaining+'.';
+  let text='Способность '+effect.ability+' действует для стороны '+(effect.targetSide==='w'?'белых':'чёрных')+'.';
+  if(effect.type==='shield'||effect.type==='longShield')text+=' Защищённая клетка: '+effect.square+'.';
+  if(effect.type==='blockSquare')text+=' Закрытая клетка: '+effect.square+'.';
+  if(effect.type==='blockFile')text+=' Закрытая вертикаль: '+effect.file+'.';
+  if(effect.type==='lockPiece')text+=' Заблокированная фигура на клетке: '+effect.square+'.';
+  if(effect.type==='longShield')text+=' Осталось ходов соперника: '+effect.remaining+'.';
   banner.textContent=text;
  }else{banner.classList.remove('show');banner.textContent='';}
 }
