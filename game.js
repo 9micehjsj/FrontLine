@@ -18,20 +18,20 @@ const STANDS=[
   {id:'timeStop',name:'TIME STOP',kind:'freeze',blockedTypes:['q','r','b','n'],desc:'Остановка времени: на следующий ход соперник сможет двигать только пешки и короля. Если ходов не останется, эффект отменится.',fx:'time',label:'1 ХОД СОПЕРНИКА'}
  ]},
  {id:'world',name:'The World',icon:'⌛',color:'#f0c66f',tag:'DOMINANCE',skills:[
-  {id:'mudaFinger',name:'MUDA Finger',kind:'strike',range:2,desc:'Выбери вражескую фигуру не дальше 2 клеток от особой пешки. Удар проходит сквозь линию.',fx:'gold',label:'РАДИУС 2'},
+  {id:'timeSkip',name:'TIME SKIP',kind:'teleport',range:2,desc:'Перемести особую пешку на любую пустую клетку в радиусе 2 клеток.',fx:'gold',label:'РЫВОК 2'},
   {id:'worldTime',name:'WORLD TIME',kind:'freeze',blockedTypes:['q','r'],desc:'Сбивает темп соперника: ферзь и ладьи не могут ходить в его следующий ход. Эффект не блокирует все легальные ответы.',fx:'time',label:'БЛОК ФЕРЗЯ И ЛАДЕЙ'}
  ]},
  {id:'twoh',name:'The World Over Heaven',icon:'◇',color:'#f3edff',tag:'REALITY REWRITE',skills:[
-  {id:'realityRewrite',name:'REALITY REWRITE',kind:'strike',range:4,desc:'Переписывает позицию: выбери одну вражескую фигуру в радиусе 4 клеток от особой пешки. Король не может быть целью.',fx:'heaven',label:'РАДИУС 4'},
-  {id:'heavenAscend',name:'HEAVEN ASCENDED',kind:'dashShield',range:3,desc:'Особая пешка перемещается в пустую клетку в радиусе 3 и получает защиту от взятия на следующий ход соперника.',fx:'heaven',label:'РЫВОК + ЗАЩИТА'}
+  {id:'heavenStop',name:'HEAVEN TIME STOP',kind:'freeze',blockedTypes:['q','r','b','n'],duration:3,desc:'Останавливает время: соперник ограничен пешками и королём на 3 своих хода.',fx:'heaven',label:'3 ХОДА СОПЕРНИКА'},
+  {id:'heavenRestore',name:'HEAVEN RESTORE',kind:'revive',range:8,desc:'Верни последнюю фигуру, которую потеряла твоя сторона, на любую пустую клетку.',fx:'heaven',label:'ВОЗВРАТ ФИГУРЫ'}
  ]},
  {id:'crazy',name:'Crazy Diamond',icon:'✧',color:'#ff9bc6',tag:'RESTORATION',skills:[
   {id:'restoration',name:'RESTORATION',kind:'revive',range:1,desc:'Верни последнюю потерянную фигуру своей стороны на пустую клетку рядом с особой пешкой.',fx:'diamond',label:'ВОЗВРАТ ФИГУРЫ'},
   {id:'crazyPulse',name:'CRAZY PULSE',kind:'zoneShield',range:2,desc:'Защитный импульс: все свои фигуры в радиусе 2 клеток от особой пешки нельзя будет взять в следующий ход соперника.',fx:'diamond',label:'ЗОНА 2'}
  ]},
  {id:'killer',name:'Killer Queen',icon:'◉',color:'#ff8a91',tag:'BOMB / TRAP',skills:[
-  {id:'bombTag',name:'BOMB TAG',kind:'lockPiece',range:3,desc:'Пометь вражескую фигуру в радиусе 3 клеток. На следующий ход соперник не сможет переместить её.',fx:'bomb',label:'РАДИУС 3'},
-  {id:'sheerHeart',name:'SHEER HEART ATTACK',kind:'area3',range:3,desc:'Выбери центр взрыва в пределах 3 клеток. Зона 3×3 снимает все вражеские фигуры внутри.',fx:'bomb',label:'ЗОНА 3×3'}
+  {id:'bombTag',name:'BOMB TRAP',kind:'trap',range:3,desc:'Поставь невидимую ловушку на пустую клетку. Первая вражеская фигура, наступившая туда, активирует взрыв 2×2.',fx:'bomb',label:'СКРЫТАЯ ЛОВУШКА'},
+  {id:'sheerHeart',name:'SHEER HEART ATTACK',kind:'sheer',range:4,desc:'Призови неуязвимую машинку и выбери вражескую фигуру-цель. Она будет приближаться к цели каждый твой ход.',fx:'bomb',label:'АВТОНОМНАЯ ОХОТА'}
  ]},
  {id:'crimson',name:'King Crimson',icon:'⏳',color:'#dc8a9e',tag:'FUTURE / ERASE',skills:[
   {id:'epitaph',name:'EPITAPH',kind:'reveal',desc:'Заранее показывает все клетки, на которые соперник сможет легально сходить следующим ходом.',fx:'crimson',label:'ПРЕДВИДЕНИЕ'},
@@ -57,7 +57,7 @@ const STANDS=[
 const game=new Chess();
 let mode='ai',busy=false,flipped=false,selected=null,legal=[],aiming=null,standOwner='w';
 let standBySide={w:'star',b:'world'},standPawn={w:'e2',b:'e7'};
-let used={w:{},b:{}},abilityUsedTurn={w:false,b:false},effects=[];
+let used={w:{},b:{}},cooldowns={w:{},b:{}},abilityUsedTurn={w:false,b:false},effects=[];
 let capturedPieces={w:[],b:[]},log=[],lastMove=null,plyCount=0,awarded=false,ratingApplied=false;
 let playerElo=readNumber('jojoPlayerElo',500),aiElo=readNumber('jojoAiElo',900);
 let snapshots=[],annotations=[],markStart=null,toastTimer=null;
@@ -74,8 +74,8 @@ function dist(a,b){const x=pos(a),y=pos(b);return Math.max(Math.abs(x.r-y.r),Mat
 function pieceValue(t){return ({p:1,n:3,b:3,r:5,q:9,k:100})[t]||0;}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2500);}
 function status(msg,kind){const el=$('status');el.textContent=msg;el.className='status '+(kind||'');}
-function saveSnapshot(){snapshots.push({fen:game.fen(),mode,flipped,standBySide:deep(standBySide),standPawn:deep(standPawn),used:deep(used),abilityUsedTurn:deep(abilityUsedTurn),effects:deep(effects),capturedPieces:deep(capturedPieces),log:deep(log),lastMove:deep(lastMove),plyCount,playerElo,awarded,ratingApplied});if(snapshots.length>120)snapshots.shift();}
-function restoreSnapshot(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;standBySide=deep(s.standBySide);standPawn=deep(s.standPawn);used=deep(s.used);abilityUsedTurn=deep(s.abilityUsedTurn);effects=deep(s.effects);capturedPieces=deep(s.capturedPieces);log=deep(s.log);lastMove=deep(s.lastMove);plyCount=s.plyCount;playerElo=s.playerElo;awarded=s.awarded;ratingApplied=s.ratingApplied;selected=null;legal=[];aiming=null;busy=false;render();status('Последнее действие отменено.','ok');if(window.JojoAudio)window.JojoAudio.play('undo');}
+function saveSnapshot(){snapshots.push({fen:game.fen(),mode,flipped,standBySide:deep(standBySide),standPawn:deep(standPawn),used:deep(used),cooldowns:deep(cooldowns),abilityUsedTurn:deep(abilityUsedTurn),effects:deep(effects),capturedPieces:deep(capturedPieces),log:deep(log),lastMove:deep(lastMove),plyCount,playerElo,awarded,ratingApplied});if(snapshots.length>120)snapshots.shift();}
+function restoreSnapshot(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;standBySide=deep(s.standBySide);standPawn=deep(s.standPawn);used=deep(s.used);cooldowns=deep(s.cooldowns||{w:{},b:{}});abilityUsedTurn=deep(s.abilityUsedTurn);effects=deep(s.effects);capturedPieces=deep(s.capturedPieces);log=deep(s.log);lastMove=deep(s.lastMove);plyCount=s.plyCount;playerElo=s.playerElo;awarded=s.awarded;ratingApplied=s.ratingApplied;selected=null;legal=[];aiming=null;busy=false;render();status('Последнее действие отменено.','ok');if(window.JojoAudio)window.JojoAudio.play('undo');}
 function syncEngineAfterBoardEdit(){const fen=game.fen();if(!game.load(fen))throw new Error('Unable to reload edited chess position: '+fen);}
 function baseMoves(){return game.moves({verbose:true});}
 function captureSquare(m){return String(m.flags||'').includes('e')?m.to[0]+m.from[1]:m.to;}
@@ -119,11 +119,12 @@ function addMoveLog(text,side,kind){log.push({text,side,kind:kind||'move'});}
 function expireEffectsAfterMove(mover){
  effects.forEach(e=>{if(e.targetSide===mover)e.remaining--;});
  effects=effects.filter(e=>e.remaining>0);
+ Object.keys(cooldowns[mover]||{}).forEach(k=>{if(cooldowns[mover][k]>0){cooldowns[mover][k]--;if(cooldowns[mover][k]===0)used[mover][k]=false;}});
 }
 function getSkill(side,slot){return standFor(side).skills[slot];}
 function isAIMove(){return mode==='ai'&&game.turn()==='b';}
 function canUseSkill(side,slot){
- return !busy&&!game.game_over()&&!isAIMove()&&!used[side][slot]&&!abilityUsedTurn[side]&&!!pawnAnchor(side);
+ return !busy&&!game.game_over()&&!isAIMove()&&(!used[side][slot]||!(cooldowns[side][slot]>0))&&!abilityUsedTurn[side]&&!!pawnAnchor(side);
 }
 function nearSquares(anchor,radius,predicate){
  if(!anchor)return [];
@@ -194,7 +195,7 @@ function skillReady(side,skill){
  return true;
 }
 function markSkillUsed(side,slot){
- used[side][slot]=true;abilityUsedTurn[side]=true;aiming=null;selected=null;legal=[];
+ used[side][slot]=true;cooldowns[side][slot]=4;abilityUsedTurn[side]=true;aiming=null;selected=null;legal=[];
 }
 function effectAdd(e){effects.push(e);}
 function fxName(skill){return skill.fx||standFor(game.turn()).id;}
@@ -291,7 +292,11 @@ function activateTargetedSkill(side,slot,skill,target){
   return applyEffectSkill(side,slot,skill,{type:'lock',lockedSquares:[target],remaining:1},[target]);
  }
  if(skill.kind==='trap'){
-  return applyEffectSkill(side,slot,skill,{type:'trap',blockedSquares:[target],remaining:1},[target]);
+  return applyEffectSkill(side,slot,skill,{type:'trap',trapSquare:target,blockedSquares:[],remaining:99},[target]);
+ }
+ if(skill.kind==='sheer'){
+  const targetPiece=game.get(target);if(!targetPiece||targetPiece.color===side||targetPiece.type==='k')return false;
+  return applyEffectSkill(side,slot,skill,{type:'sheer',targetSquare:target,haSquare:anchor,remaining:99},[anchor,target]);
  }
  if(skill.kind==='blockFile'){
   return applyEffectSkill(side,slot,skill,{type:'file',blockedFiles:[target[0]],remaining:1},[target]);
@@ -309,7 +314,7 @@ function activateSkill(slot){
    if(!targets.length){toast('В трёх клетках перед особой пешкой нет вражеских фигур.');return;}
    captureBySkill(side,skill,targets);return;
   }
-  if(skill.kind==='freeze')return applyEffectSkill(side,slot,skill,{type:'freeze',blockedTypes:skill.blockedTypes,remaining:1});
+  if(skill.kind==='freeze')return applyEffectSkill(side,slot,skill,{type:'freeze',blockedTypes:skill.blockedTypes,remaining:skill.duration||2});
   if(skill.kind==='reveal')return applyEffectSkill(side,slot,skill,{type:'reveal',remaining:1});
   if(skill.kind==='zoneShield'){
    const protectedSquares=zoneFriendly(side,skill.range);
@@ -329,6 +334,8 @@ function completeMove(from,to){
  if(!move){toast('Шахматный движок отклонил ход.');return;}
  if(window.JojoAudio)window.JojoAudio.play(move.captured?'capture':game.in_check()?'check':'move');
  if(move.captured){noteCapture({type:move.captured,color:other(side)},capSq);}
+ const triggered=effects.filter(e=>e.type==='trap'&&e.owner!==side&&e.trapSquare===to);
+ triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);captureBySkill(e.owner,{id:'trapDetonate',name:'BOMB TRAP',fx:'bomb'},cells);});
  updateProtectedSquares(side,from,to);updateStandPawn(side,from,to);
  if(standPawn[other(side)]===capSq&&move.captured)standPawn[other(side)]=null;
  lastMove={from,to};plyCount++;addMoveLog(move.san,side,'move');
@@ -385,7 +392,7 @@ function aiTrySkill(){
    if(hits.length){captureBySkill(side,skill,hits);return true;}
   }
   if(skill.kind==='freeze'&&!effects.some(e=>e.owner==='b')){
-   applyEffectSkill(side,slot,skill,{type:'freeze',blockedTypes:skill.blockedTypes,remaining:1});return true;
+   applyEffectSkill(side,slot,skill,{type:'freeze',blockedTypes:skill.blockedTypes,remaining:skill.duration||2});return true;
   }
   if(skill.kind==='reveal'){applyEffectSkill(side,slot,skill,{type:'reveal',remaining:1});return true;}
   if(skill.kind==='zoneShield'&&zoneFriendly(side,skill.range).length>1){
@@ -402,6 +409,8 @@ function aiTurn(){
  const side='b',capSq=captureSquare(m),move=game.move({from:m.from,to:m.to,promotion:'q'});
  if(window.JojoAudio)window.JojoAudio.play(move.captured?'capture':game.in_check()?'check':'move');
  if(move.captured)noteCapture({type:move.captured,color:'w'},capSq);
+ const triggered=effects.filter(e=>e.type==='trap'&&e.owner!=='b'&&e.trapSquare===m.to);
+ triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(m.to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);captureBySkill(e.owner,{id:'trapDetonate',name:'BOMB TRAP',fx:'bomb'},cells);});
  updateProtectedSquares(side,m.from,m.to);updateStandPawn(side,m.from,m.to);
  if(standPawn.w===capSq&&move.captured)standPawn.w=null;
  lastMove={from:m.from,to:m.to};plyCount++;addMoveLog(move.san,side,'move');
@@ -445,7 +454,7 @@ function beginMode(next){
  const previousStands=deep(standBySide);
  mode=next;game.reset();busy=false;selected=null;legal=[];aiming=null;flipped=false;
  standBySide={w:previousStands.w||'star',b:next==='ai'?'world':(previousStands.b||'world')};standPawn={w:'e2',b:'e7'};
- used={w:{},b:{}};abilityUsedTurn={w:false,b:false};effects=[];
+ used={w:{},b:{}};cooldowns={w:{},b:{}};abilityUsedTurn={w:false,b:false};effects=[];
  capturedPieces={w:[],b:[]};log=[];lastMove=null;plyCount=0;awarded=false;ratingApplied=false;annotations=[];markStart=null;standOwner='w';snapshots=[];
  saveSnapshot();render();status(next==='ai'?'Выбери стенд и начинай партию с компьютером.':'Выбери стенд для белых и чёрных.','ok');
 }
@@ -517,15 +526,15 @@ function renderStands(){
 function renderSkills(){
  const side=game.turn(),stand=standFor(side),host=$('skillList');host.innerHTML='';
  stand.skills.forEach((skill,slot)=>{
-  const usedNow=!!used[side][slot],active=aiming&&aiming.slot===slot&&aiming.side===side,available=canUseSkill(side,slot)&&skillReady(side,skill);
+  const usedNow=!!used[side][slot]&&cooldowns[side][slot]>0,active=aiming&&aiming.slot===slot&&aiming.side===side,available=canUseSkill(side,slot)&&skillReady(side,skill);
   const card=document.createElement('div');card.className='skill-card'+(active?' targeting':'');
   const top=document.createElement('div');top.className='skill-top';
   const num=document.createElement('span');num.className='skill-num';num.textContent='0'+(slot+1);
   const title=document.createElement('div');title.className='skill-name';const name=document.createElement('b');name.textContent=skill.name;const tag=document.createElement('small');tag.textContent=skill.label;title.append(name,tag);
-  const charge=document.createElement('span');charge.className='charge '+(usedNow?'spent':'');charge.textContent=usedNow?'ИСПОЛЬЗОВАНО':'1 ЗАРЯД';
+  const charge=document.createElement('span');charge.className='charge '+(usedNow?'spent':'');charge.textContent=usedNow?'ПЕРЕЗАРЯДКА · '+cooldowns[side][slot]+' ХОД.':'ГОТОВО';
   top.append(num,title,charge);
   const desc=document.createElement('p');desc.className='skill-desc';desc.textContent=skill.desc;
-  const button=document.createElement('button');button.type='button';button.className='skill-btn'+(active?' active':'');button.textContent=active?'ОТМЕНИТЬ ВЫБОР':usedNow?'ЗАРЯД ИЗРАСХОДОВАН':abilityUsedTurn[side]?'УЖЕ ИСПОЛЬЗОВАНО В ЭТОМ ХОДУ':skillReady(side,skill)?'АКТИВИРОВАТЬ':'НЕТ ЦЕЛЕЙ';
+  const button=document.createElement('button');button.type='button';button.className='skill-btn'+(active?' active':'');button.textContent=active?'ОТМЕНИТЬ ВЫБОР':usedNow?'ПЕРЕЗАРЯДКА · '+cooldowns[side][slot]:abilityUsedTurn[side]?'УЖЕ ИСПОЛЬЗОВАНО В ЭТОМ ХОДУ':skillReady(side,skill)?'АКТИВИРОВАТЬ':'НЕТ ЦЕЛЕЙ';
   button.disabled=(!available&&!active)||isAIMove()||game.game_over();
   button.addEventListener('click',()=>activateSkill(slot));
   card.append(top,desc,button);host.append(card);
