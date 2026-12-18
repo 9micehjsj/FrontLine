@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#262421">
+<title>JOJO Chess</title>
+<style>
+:root{color-scheme:dark;--bg:#262421;--panel:#312e2b;--panel2:#3b3835;--green:#81b64c;--light:#eeeed2;--dark:#769656;--text:#f4f1e9;--muted:#aaa49a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,Arial,sans-serif}
+header{height:64px;background:#1d1b19;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #45413c}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px}.logo span{color:var(--green)}.coins{background:var(--panel);padding:9px 14px;border-radius:20px;color:#f2d36b}
+main{max-width:1180px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:minmax(280px, min(66vw,680px)) minmax(270px,360px);gap:24px;justify-content:center}
+.board-wrap{width:100%;aspect-ratio:1;position:relative;box-shadow:0 12px 35px #0005}.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;height:100%;user-select:none;touch-action:manipulation}
+.square{position:relative;display:grid;place-items:center;cursor:pointer;font-size:clamp(28px,6.8vw,64px);line-height:1}.light{background:var(--light);color:#222}.dark{background:var(--dark);color:#222}.square.selected{background:#f6f669}.square.legal:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#0003}.square.legal.occupied:after{width:88%;height:88%;background:transparent;border:6px solid #0003}
+.piece{z-index:2;filter:drop-shadow(0 2px 1px #0005)}.piece.white{color:#fff;text-shadow:0 1px 3px #222,1px 0 #333,-1px 0 #333}.piece.black{color:#24211f;text-shadow:0 1px 1px #fff5}
+.side{display:flex;flex-direction:column;gap:14px}.card{background:var(--panel);border-radius:9px;padding:17px}.card h2{font-size:17px;margin:0 0 13px}.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button,.actions button,.primary{border:0;border-radius:6px;padding:10px 12px;background:var(--panel2);color:var(--text);cursor:pointer;font-weight:650}.tabs button.active,.primary{background:var(--green);color:#17210f}.tabs button:focus-visible,button:focus-visible,.square:focus-visible{outline:3px solid #f4d35e;outline-offset:2px}
+.status{color:var(--green);font-weight:700;min-height:24px}.players{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:10px 0}.moves{height:125px;overflow:auto;background:#252321;border-radius:6px;padding:10px;font-variant-numeric:tabular-nums;color:#ddd}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button:hover,.tabs button:hover{filter:brightness(1.15)}
+.hint{color:var(--muted);font-size:12px;line-height:1.5}.piece-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.avatar{background:#252321;border-radius:6px;padding:12px;text-align:center}.avatar strong{display:block;color:#e5c95c}.avatar small{color:var(--muted)}
+@media(max-width:760px){main{grid-template-columns:1fr;max-width:620px;margin:15px auto}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}.square{font-size:clamp(28px,10vw,58px)}}
+@media(max-width:430px){.side{display:flex}.card{padding:14px}header{padding:0 14px}}
+</style>
+</head>
+<body>
+<header><div class="logo">JOJO <span>CHESS</span></div><div class="coins">🪙 <b id="coins">0</b></div></header>
+<main>
+<section>
+ <div class="players"><span>♟ BLACK · COMPUTER</span><span id="turnLabel">YOUR TURN · WHITE</span></div>
+ <div class="board-wrap"><div id="board" class="board" role="grid" aria-label="Шахматная доска"></div></div>
+ <div class="players"><span>♙ YOU · WHITE</span><span id="gameState">Игра идёт</span></div>
+</section>
+<aside class="side">
+ <div class="card">
+  <div class="tabs"><button class="active" id="aiTab">С компьютером</button><button id="localTab">Вдвоём</button></div>
+  <h2 id="modeTitle">JOJO Chess · Дуэль</h2><div class="status" id="status">Твой ход</div>
+  <div class="actions" style="margin-top:12px"><button class="primary" id="newGame">Новая игра</button><button id="undo">Отменить</button><button id="flip">Перевернуть</button></div>
+ </div>
+ <div class="card"><h2>История ходов</h2><div class="moves" id="moves">Пока нет ходов</div></div>
+ <div class="card"><h2>Персонажи</h2><div class="piece-grid"><div class="avatar">⭐<strong>The World</strong><small>Выбран</small></div><div class="avatar">⚡<strong>Star Platinum</strong><small>Скоро</small></div><div class="avatar">🌌<strong>Crazy Diamond</strong><small>Скоро</small></div></div></div>
+ <div class="card hint">Выбирай фигуру, затем клетку для хода. Подсветка показывает легальные ходы. На компьютере можно перетаскивать фигуры. Правый клик по доске рисует стрелку.</div>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(function(){
+ const boardEl=document.getElementById('board'), statusEl=document.getElementById('status'), movesEl=document.getElementById('moves');
+ if(typeof Chess==='undefined'){statusEl.textContent='Не удалось загрузить шахматный движок. Проверь подключение к интернету.';return;}
+ const game=new Chess();
+ const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+ let selected=null,legal=[],flipped=false,mode='ai',busy=false,coins=Number(localStorage.getItem('jojoCoins')||0),dragFrom=null;
+ const files='abcdefgh';
+ function squareName(r,c){return files[c]+(8-r)}
+ function pieceAt(s){return game.get(s)}
+ function render(){
+  boardEl.innerHTML='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+   const rr=flipped?7-r:r,cc=flipped?7-c:c,s=squareName(rr,cc),p=pieceAt(s);
+   const el=document.createElement('div');el.className='square '+((rr+cc)%2?'dark':'light');el.dataset.square=s;el.setAttribute('role','gridcell');el.tabIndex=0;
+   if(s===selected)el.classList.add('selected');
+   if(legal.some(m=>m.to===s)){el.classList.add('legal');if(p)el.classList.add('occupied')}
+   if(p){const span=document.createElement('span');span.className='piece '+(p.color==='w'?'white':'black');span.textContent=glyph[p.color+p.type];el.appendChild(span)}
+   el.addEventListener('click',()=>onSquare(s));
+   el.addEventListener('dragover',e=>e.preventDefault());
+   el.addEventListener('drop',e=>{e.preventDefault();if(dragFrom)makeMove(dragFrom,s)});
+   if(p){el.draggable=true;el.addEventListener('dragstart',()=>{dragFrom=s;select(s)})}
+   boardEl.appendChild(el);
+  }
+  document.getElementById('coins').textContent=coins;
+  document.getElementById('turnLabel').textContent=game.turn()==='w'?'YOUR TURN · WHITE':'BLACK TO MOVE';
+  document.getElementById('gameState').textContent=game.in_check()?'Шах!':game.game_over()?'Партия завершена':'Игра идёт';
+  const hist=game.history();movesEl.innerHTML=hist.length?hist.reduce((a,m,i)=>a+(i%2===0?'<div>'+(Math.floor(i/2)+1)+'. ':'')+m+(i%2===1?'</div>':' '),''):'Пока нет ходов';
+  movesEl.scrollTop=movesEl.scrollHeight;
+ }
+ function select(s){selected=s;legal=game.moves({square:s,verbose:true});render()}
+ function onSquare(s){
+  if(busy||game.game_over())return;
+  const p=pieceAt(s);
+  if(selected&&legal.some(m=>m.to===s)){makeMove(selected,s);return}
+  if(p&& (mode==='local'||p.color==='w')){select(s);return}
+  selected=null;legal=[];render();
+ }
+ function makeMove(from,to){
+  if(busy)return;
+  try{const move=game.move({from,to,promotion:'q'});if(!move)return;selected=null;legal=[];render();afterMove()}catch(e){}
+ }
+ function afterMove(){
+  if(game.game_over()){statusEl.textContent=game.in_checkmate()?'Мат! Победа '+(game.turn()==='w'?'чёрных':'белых'):'Ничья';if(mode==='ai'&&game.turn()==='w'&&game.history().length>0){coins+=5;localStorage.setItem('jojoCoins',coins);document.getElementById('coins').textContent=coins;}return;}
+  statusEl.textContent=game.in_check()?'Шах!':'Ход '+(game.turn()==='w'?'белых':'чёрных');
+  if(mode==='ai'&&game.turn()==='b'){busy=true;setTimeout(computerMove,450)}
+ }
+ function computerMove(){
+  const all=game.moves({verbose:true});if(!all.length){busy=false;return}
+  const captures=all.filter(m=>m.captured),checks=all.filter(m=>{const t=new Chess(game.fen());t.move({from:m.from,to:m.to,promotion:'q'});return t.in_check()});
+  const pool=captures.length?captures:checks.length?checks:all;
+  const m=pool[Math.floor(Math.random()*pool.length)];game.move({from:m.from,to:m.to,promotion:'q'});busy=false;render();statusEl.textContent=game.in_check()?'Шах! Твой ход':'Твой ход';
+ }
+ document.getElementById('newGame').onclick=()=>{game.reset();selected=null;legal=[];busy=false;statusEl.textContent='Твой ход';render()};
+ document.getElementById('undo').onclick=()=>{if(busy)return;game.undo();if(mode==='ai'&&game.turn()==='b')game.undo();selected=null;legal=[];render();statusEl.textContent='Ход отменён'};
+ document.getElementById('flip').onclick=()=>{flipped=!flipped;render()};
+ document.getElementById('aiTab').onclick=()=>{mode='ai';document.getElementById('aiTab').classList.add('active');document.getElementById('localTab').classList.remove('active');document.getElementById('modeTitle').textContent='JOJO Chess · Дуэль с AI';game.reset();selected=null;legal=[];busy=false;statusEl.textContent='Твой ход';render()};
+ document.getElementById('localTab').onclick=()=>{mode='local';document.getElementById('localTab').classList.add('active');document.getElementById('aiTab').classList.remove('active');document.getElementById('modeTitle').textContent='JOJO Chess · Вдвоём';game.reset();selected=null;legal=[];busy=false;statusEl.textContent='Ход белых';render()};
+ boardEl.addEventListener('contextmenu',e=>{e.preventDefault();const cell=e.target.closest('.square');if(!cell)return;cell.style.boxShadow='inset 0 0 0 5px #e6c84f';setTimeout(()=>cell.style.boxShadow='',900)});
+ render();
+})();
+</script>
+</body>
+</html>
