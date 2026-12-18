@@ -32,6 +32,7 @@ function skillButton(document, index) {
 (async function main() {
   const html = fs.readFileSync('index.html', 'utf8');
   const gameSource = fs.readFileSync('game.js', 'utf8');
+  const audioSource = fs.readFileSync('audio.js', 'utf8');
   const chessSource = fs.readFileSync('/tmp/chess.min.js', 'utf8');
   const virtualConsole = new VirtualConsole();
   const runtimeErrors = [];
@@ -45,7 +46,28 @@ function skillButton(document, index) {
   const window = dom.window;
   const document = window.document;
   window.addEventListener('error', event => runtimeErrors.push(event.error && event.error.stack ? event.error.stack : String(event.message)));
+  let oscillatorCount=0,bufferSourceCount=0;
+  const audioParam=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(){}});
+  class FakeAudioContext {
+    constructor(){this.currentTime=1;this.sampleRate=8000;this.state='running';this.destination={};}
+    createGain(){return {gain:audioParam(),connect(){}};}
+    createOscillator(){oscillatorCount++;return {type:'sine',frequency:audioParam(),connect(){},start(){},stop(){}};}
+    createBiquadFilter(){return {frequency:audioParam(),type:'lowpass',connect(){}};}
+    createBuffer(_channels,length){const data=new Float32Array(length);return {getChannelData(){return data;}};}
+    createBufferSource(){bufferSourceCount++;return {buffer:null,connect(){},start(){},stop(){}};}
+    resume(){this.state='running';return Promise.resolve();}
+  }
+  window.AudioContext=FakeAudioContext;
   window.eval(chessSource);
+  window.eval(audioSource);
+  assert(window.JojoAudio && window.JojoAudio.enabled, 'sound engine should start enabled');
+  assert(document.getElementById('soundToggle'), 'sound toggle should exist');
+  document.getElementById('soundToggle').click();
+  assert(!window.JojoAudio.enabled && document.getElementById('soundToggle').getAttribute('aria-pressed')==='false', 'sound toggle should mute audio');
+  document.getElementById('soundToggle').click();
+  assert(window.JojoAudio.enabled, 'sound toggle should enable audio again');
+  window.JojoAudio.play('move');
+  assert(oscillatorCount>0, 'Web Audio sound should create oscillator nodes');
   assert(typeof window.Chess === 'function', 'chess.js global did not load');
   window.eval(gameSource);
 
@@ -53,6 +75,7 @@ function skillButton(document, index) {
   assert(document.querySelectorAll('.stand-card').length === 11, 'all 11 Stands should render');
   assert(document.querySelectorAll('.skill-card').length === 2, 'two abilities should render');
   assert(document.querySelectorAll('.stand-sigil').length === 1, 'AI mode should show exactly one player Stand Pawn skin');
+  assert(document.getElementById('soundToggle').textContent.includes('ЗВУК'), 'sound button should render a readable label');
 
   document.getElementById('modeLocal').click();
   assert(document.querySelectorAll('.stand-sigil').length === 2, 'local mode should show one Stand Pawn skin per side');
@@ -66,6 +89,8 @@ function skillButton(document, index) {
   clickSquare(document, 'd5');
   assert(!document.querySelector('.square[data-square="d5"] .piece'), 'Star Finger should remove the selected enemy piece');
   assert(document.querySelector('.square[data-square="e4"] .stand-sigil'), 'Stand Pawn skin should follow the moved pawn');
+  assert(document.querySelector('.square[data-square="e4"] .piece-arrive'), 'moved piece should receive an arrival animation');
+  assert(bufferSourceCount>0, 'ability sound should generate a noise impact');
   assert(document.querySelectorAll('.skill-btn').length===2, 'two skill buttons should remain after Star Finger');
   assert(document.querySelectorAll('.skill-btn')[0].disabled, 'used Star Finger should be disabled');
   move(document, 'g1', 'f3');
@@ -127,7 +152,7 @@ function skillButton(document, index) {
 
   await new Promise(resolve => setTimeout(resolve, 20));
   assert(runtimeErrors.length === 0, 'runtime errors: ' + runtimeErrors.join(' | '));
-  console.log('PASS: board UI, 11 Stands, 2-skill deck, Star Finger, Barrage, 2x2 strike, Time Stop, Crazy Diamond revival, King Crimson teleport, Stand Pawn skin tracking and ELO selectors.');
+  console.log('PASS: board UI, sound toggle and Web Audio synthesis, move and impact animation hooks, 11 Stands, 2-skill deck, Star Finger, Barrage, 2x2 strike, Time Stop, Crazy Diamond revival, King Crimson teleport, Stand Pawn skin tracking and ELO selectors.');
   window.close();
 })().catch(error => {
   console.error(error.stack || error.message || error);
