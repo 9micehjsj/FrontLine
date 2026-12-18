@@ -451,7 +451,7 @@ function aiTurn(){
  if(move.captured)noteCapture({type:move.captured,color:'w'},capSq);
  const hitHunter=effects.find(e=>e.type==='sheer'&&e.owner!=='b'&&e.haSquare===m.to);if(hitHunter)detonateSheer(hitHunter,m.to);
  const triggered=effects.filter(e=>e.type==='trap'&&e.owner!=='b'&&e.trapSquare===m.to);
- triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(m.to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);captureBySkill(e.owner,{id:'trapDetonate',name:'BOMB TRAP',fx:'bomb'},cells);});
+ triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(m.to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);detonateCells(e.owner,cells,'BOMB TRAP');});
  updateProtectedSquares(side,m.from,m.to);updateStandPawn(side,m.from,m.to);
  if(standPawn.w===capSq&&move.captured)standPawn.w=null;
  lastMove={from:m.from,to:m.to};plyCount++;if(standBySide[side]==='twoh')heavenCharge[side]++;addMoveLog(move.san,side,'move');
