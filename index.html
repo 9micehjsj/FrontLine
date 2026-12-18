@@ -38,58 +38,58 @@ button{font:inherit}button:focus-visible,[tabindex]:focus-visible{outline:2px so
 <body>
 <header class="topbar">
  <div class="brand"><div class="brand-mark">✦</div><div>JOJO <span>CHESS</span></div></div>
- <div class="topright"><div class="beta">STAND BATTLE · BETA</div><div class="coin">✧ <b id="coins">0</b> COINS</div></div>
+ <div class="topright"><div class="beta">STAND BATTLE · BETA</div><div class="coin">✧ <b id="coins">0</b> МОНЕТЫ</div></div>
 </header>
 <main class="layout">
 <section class="play-area">
- <div class="game-head"><div><div class="eyebrow">THE BATTLE BEGINS</div><div class="game-title">Stand Battle Arena</div></div>
-  <div class="mode-switch"><button id="aiTab" class="active">VS COMPUTER</button><button id="localTab">LOCAL DUEL</button></div>
+ <div class="game-head"><div><div class="eyebrow">БИТВА НАЧИНАЕТСЯ</div><div class="game-title">Арена стендов</div></div>
+  <div class="mode-switch"><button id="aiTab" class="active">С КОМПЬЮТЕРОМ</button><button id="localTab">ЛОКАЛЬНАЯ ДУЭЛЬ</button></div>
  </div>
  <div class="player-strip">
-  <div class="player-id"><div class="player-orb">◈</div><div class="player-copy"><b id="blackName">COMPUTER</b><small id="blackStand">THE WORLD · READY</small></div></div>
+  <div class="player-id"><div class="player-orb">◈</div><div class="player-copy"><b id="blackName">КОМПЬЮТЕР</b><small id="blackStand">THE WORLD · ГОТОВ</small></div></div>
   <span class="turn-pill" id="blackTurn">WAITING</span>
  </div>
  <div class="board-shell"><div class="board-wrap"><svg id="arrows" class="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg><div id="board" class="board" role="grid" aria-label="Шахматная доска"></div></div></div>
- <div class="board-note"><span>RIGHT-CLICK: <b>DRAW ARROW</b></span><span id="boardState">STANDARD CHESS RULES</span></div>
+ <div class="board-note"><span>ПКМ: <b>НАРИСОВАТЬ СТРЕЛКУ</b></span><span id="boardState">КЛАССИЧЕСКИЕ ПРАВИЛА</span></div>
  <div class="player-strip">
-  <div class="player-id"><div class="player-orb">✦</div><div class="player-copy"><b id="whiteName">YOU</b><small id="whiteStand">STAR PLATINUM · READY</small></div></div>
+  <div class="player-id"><div class="player-orb">✦</div><div class="player-copy"><b id="whiteName">ТЫ</b><small id="whiteStand">STAR PLATINUM · READY</small></div></div>
   <span class="turn-pill active" id="whiteTurn">YOUR TURN</span>
  </div>
  <div class="underboard">
-  <div class="action-row"><button class="btn primary" id="newGame">↻ NEW GAME</button><button class="btn" id="undo">↶ UNDO</button><button class="btn" id="flip">⇄ FLIP BOARD</button><button class="btn" id="clearMarks">CLEAR MARKS</button></div>
+  <div class="action-row"><button class="btn primary" id="newGame">↻ НОВАЯ ИГРА</button><button class="btn" id="undo">↶ ОТМЕНИТЬ</button><button class="btn" id="flip">⇄ ПЕРЕВЕРНУТЬ</button><button class="btn" id="clearMarks">УБРАТЬ РИСУНКИ</button></div>
   <div class="statusline" id="status"><strong>READY</strong> · Choose your move.</div>
  </div>
 </section>
 <aside class="side">
  <section class="panel">
-  <div class="panel-head"><h2>Choose your Stand</h2><span class="panel-kicker" id="standOwnerLabel">WHITE PLAYER</span></div>
-  <div class="seat-switch" id="seatSwitch" style="display:none;margin-bottom:10px"><button class="active" data-seat="w">WHITE</button><button data-seat="b">BLACK</button></div>
+  <div class="panel-head"><h2>Выбери стенд</h2><span class="panel-kicker" id="standOwnerLabel">ИГРОК БЕЛЫМИ</span></div>
+  <div class="seat-switch" id="seatSwitch" style="display:none;margin-bottom:10px"><button class="active" data-seat="w">WHITE</button><button data-seat="b">ЧЁРНЫЕ</button></div>
   <div class="stand-grid" id="standGrid"></div>
-  <p class="footer-note" style="margin-top:10px">Each Stand has one unique ability per game. Pick your Stand before the first move.</p>
+  <p class="footer-note" style="margin-top:10px">Each Stand has one unique ability per game. Выбери стенд до первого хода.</p>
  </section>
  <section class="panel">
-  <div class="panel-head"><h2>Stand Ability</h2><span class="panel-kicker">ONE USE / MATCH</span></div>
+  <div class="panel-head"><h2>Способность стенда</h2><span class="panel-kicker">ОДИН РАЗ ЗА ПАРТИЮ</span></div>
   <div class="ability-box">
    <div class="ability-title"><b id="abilityName">ORA GUARD</b><span id="abilityType">DEFENCE</span></div>
    <p class="ability-desc" id="abilityDesc">Protect one friendly piece from capture during the opponent's next turn.</p>
-   <div class="ability-foot"><button class="btn primary" id="abilityBtn">ACTIVATE ABILITY</button><span class="once" id="abilityUses">1 charge available</span></div>
+   <div class="ability-foot"><button class="btn primary" id="abilityBtn">АКТИВИРОВАТЬ</button><span class="once" id="abilityUses">Заряд доступен</span></div>
   </div>
   <div class="effect-banner" id="effectBanner"></div>
  </section>
  <section class="panel">
-  <div class="panel-head"><h2>Move Log</h2><span class="panel-kicker">MATCH RECORD</span></div>
-  <div class="moves" id="moves"><div class="empty">No moves yet. Make the first move.</div></div>
+  <div class="panel-head"><h2>История ходов</h2><span class="panel-kicker">ЗАПИСЬ ПАРТИИ</span></div>
+  <div class="moves" id="moves"><div class="empty">Пока нет ходов. Сделай первый ход.</div></div>
  </section>
  <section class="panel">
-  <div class="panel-head"><h2>How abilities work</h2><span class="panel-kicker">BALANCE RULES</span></div>
+  <div class="panel-head"><h2>Как работают способности</h2><span class="panel-kicker">ПРАВИЛА БАЛАНСА</span></div>
   <div class="rules">
-   <div class="rule"><b>One charge</b><span>Every Stand ability can be used once per match.</span></div>
-   <div class="rule"><b>Keep your turn</b><span>Activating an ability does not replace your normal chess move.</span></div>
-   <div class="rule"><b>Fair escape</b><span>An ability never traps a player with no legal move. The restriction breaks if needed.</span></div>
-   <div class="rule"><b>Real chess</b><span>Check, checkmate, castling and promotion still follow chess rules.</span></div>
+   <div class="rule"><b>Один заряд</b><span>Каждую способность можно применить один раз за партию.</span></div>
+   <div class="rule"><b>Твой ход сохраняется</b><span>Активация способности не заменяет обычный шахматный ход.</span></div>
+   <div class="rule"><b>Без тупиков</b><span>Способность не оставит игрока без легального хода: ограничение снимется, если понадобится.</span></div>
+   <div class="rule"><b>Правила шахмат</b><span>Шах, мат, рокировка и превращение пешки работают по обычным правилам шахмат.</span></div>
   </div>
  </section>
- <p class="footer-note">Prototype build · Local play and a simple computer opponent. Online matchmaking, accounts and ranked ELO are not connected yet.</p>
+ <p class="footer-note">ПРОТОТИП · Локальная игра и простой компьютерный соперник. Онлайн-матчмейкинг, аккаунты и рейтинговый ELO пока не подключены.</p>
 </aside>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -128,7 +128,7 @@ function notify(msg){toastEl.textContent=msg;toastEl.classList.add('show');clear
 function say(msg,good=false){statusEl.innerHTML='';const b=document.createElement('strong');b.textContent=good?'READY':'NOTICE';statusEl.append(b,document.createTextNode(' · '+msg))}
 function captureState(){return {fen:game.fen(),mode,flipped,used:clone(used),standBySide:clone(standBySide),standOwner,effect:clone(effect),log:log.slice(),lastMove:clone(lastMove),coins,awarded}}
 function saveState(){snapshots.push(captureState());if(snapshots.length>100)snapshots.shift()}
-function restoreState(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;used=clone(s.used);standBySide=clone(s.standBySide);standOwner=s.standOwner;effect=clone(s.effect);log=s.log.slice();lastMove=clone(s.lastMove);coins=s.coins;awarded=s.awarded;abilityTarget=null;selected=null;legal=[];busy=false;render();say('Last action undone.')}
+function restoreState(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;used=clone(s.used);standBySide=clone(s.standBySide);standOwner=s.standOwner;effect=clone(s.effect);log=s.log.slice();lastMove=clone(s.lastMove);coins=s.coins;awarded=s.awarded;abilityTarget=null;selected=null;legal=[];busy=false;render();say('Последнее действие отменено.')}
 function setInitialSnapshot(){snapshots=[captureState()]}
 function getPieceValue(t){return ({p:1,n:3,b:3,r:5,q:9,k:100})[t]||0}
 function allMoves(){return game.moves({verbose:true})}
@@ -149,7 +149,7 @@ function filteredMoves(){
  if(filtered.length===0){const name=effect.name;effect=null;notify(name+' breaks: no legal reply would remain.');return all;}
  return filtered;
 }
-function targetPrompt(){if(!abilityTarget)return '';return abilityTarget.target==='own'?'Select one of your own pieces (not the king).':abilityTarget.target==='pawn'?'Select one of your own pawns.':abilityTarget.target==='enemy'?'Select one enemy piece (not the king).':abilityTarget.target==='empty'?'Select an empty square.':'Select a square in the file to seal.'}
+function targetPrompt(){if(!abilityTarget)return '';return abilityTarget.target==='own'?'Выбери свою фигуру (кроме короля).':abilityTarget.target==='pawn'?'Выбери свою пешку.':abilityTarget.target==='enemy'?'Выбери чужую фигуру (кроме короля).':abilityTarget.target==='empty'?'Выбери пустую клетку.':'Выбери клетку в вертикали, которую нужно закрыть.'}
 function setAbilityEffect(stand,extra={}){
  const owner=game.turn(),targetSide=opposite(owner);
  effect={type:stand.kind,owner,targetSide,name:stand.name,ability:stand.ability,...extra};
@@ -159,8 +159,8 @@ function setAbilityEffect(stand,extra={}){
 function startAbility(){
  if(busy||game.game_over())return;
  const side=game.turn(),stand=standFor(side);
- if(mode==='ai'&&side==='b'){notify('The computer controls the black Stand.');return;}
- if(used[side]){notify('This Stand has already used its ability.');return;}
+ if(mode==='ai'&&side==='b'){notify('Чёрным стендом управляет компьютер.');return;}
+ if(used[side]){notify('Этот стенд уже использовал способность.');return;}
  if(abilityTarget){abilityTarget=null;render();say('Ability selection cancelled.');return;}
  if(stand.target){abilityTarget={stand,target:stand.target};selected=null;legal=[];render();say(targetPrompt());return;}
  setAbilityEffect(stand);
@@ -185,10 +185,10 @@ function onSquare(s){
 }
 function playMove(from,to){
  if(busy)return;
- const allowed=filteredMoves();if(!allowed.some(m=>m.from===from&&m.to===to)){notify('That move is not legal.');return;}
+ const allowed=filteredMoves();if(!allowed.some(m=>m.from===from&&m.to===to)){notify('Этот ход запрещён правилами.');return;}
  const mover=game.turn();let move;
  try{move=game.move({from,to,promotion:'q'});}catch(e){move=null}
- if(!move){notify('Move rejected by chess rules.');return;}
+ if(!move){notify('Шахматный движок отклонил этот ход.');return;}
  log.push({san:move.san,side:mover,from,to});
  lastMove={from,to};selected=null;legal=[];abilityTarget=null;
  resolveEffectAfterMove(mover,move);
@@ -212,8 +212,8 @@ function resolveEffectAfterMove(mover,move){
 }
 function afterMove(mover){
  if(game.game_over()){finishGame();return;}
- if(mode==='ai'&&game.turn()==='b'){busy=true;say('The computer is thinking…');setTimeout(aiMove,420);return;}
- say(game.in_check()?'Check! Find a legal response.':sideName(game.turn())+' to move.',true);
+ if(mode==='ai'&&game.turn()==='b'){busy=true;say('Компьютер обдумывает ход…');setTimeout(aiMove,420);return;}
+ say(game.in_check()?'Шах! Найди допустимый ответ.':sideName(game.turn())+' to move.',true);
 }
 function scoreMove(m){
  let score=m.captured?getPieceValue(m.captured)*8-getPieceValue((game.get(m.from)||{}).type):0;
@@ -228,10 +228,10 @@ function maybeAiAbility(){
  const moves=allMoves();
  if(stand.kind==='noCapture'){
   const captures=moves.filter(m=>m.captured);
-  if(captures.length&&!game.in_check()){effect={type:'noCapture',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Computer activated '+stand.ability+'. Captures are sealed for this turn.');}
+  if(captures.length&&!game.in_check()){effect={type:'noCapture',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Компьютер активировал '+stand.ability+'. Взятия заблокированы на этот ход.');}
  }else if(stand.kind==='queenSeal'){
   const queenMoves=moves.filter(m=>(game.get(m.from)||{}).type==='q');
-  if(queenMoves.length){effect={type:'queenSeal',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Computer activated '+stand.ability+'. Your queen is sealed for this turn.');}
+  if(queenMoves.length){effect={type:'queenSeal',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Компьютер активировал '+stand.ability+'. Твой ферзь заблокирован на этот ход.');}
  }
 }
 function aiMove(){
@@ -246,18 +246,18 @@ function aiMove(){
  if(!game.game_over())maybeAiAbility();
  busy=false;saveState();render();
  if(game.game_over()){finishGame();return;}
- say(game.in_check()?'Check! Your king is under attack.':'Your move.',true);
+ say(game.in_check()?'Шах! Твой король под атакой.':'Твой ход.',true);
 }
 function finishGame(){
  busy=false;render();
  if(game.in_checkmate()){
   const winner=opposite(game.turn());
   if(mode==='ai'&&winner==='w'&&!awarded){coins+=20;awarded=true;try{localStorage.setItem('jojoCoins',String(coins));}catch(e){}$('coins').textContent=coins;notify('Victory! +20 practice coins.');}
-  say(sideName(winner)+' wins by checkmate.');
- }else say('Draw — the match is over.');
+  say((winner==='w'?'Белые':'Чёрные')+' победили матом.');
+ }else say('Ничья. Партия завершена.');
 }
 function activateMode(next){
- mode=next;game.reset();log=[];effect=null;used={w:false,b:false};awarded=false;selected=null;legal=[];abilityTarget=null;busy=false;lastMove=null;annotations=[];markStart=null;standOwner='w';setInitialSnapshot();render();say(next==='ai'?'New match against the computer.':'Local two-player match started.',true);
+ mode=next;game.reset();log=[];effect=null;used={w:false,b:false};awarded=false;selected=null;legal=[];abilityTarget=null;busy=false;lastMove=null;annotations=[];markStart=null;standOwner='w';setInitialSnapshot();render();say(next==='ai'?'Новая партия против компьютера.':'Началась локальная партия на двоих.',true);
 }
 function resetGame(){activateMode(mode);}
 function undo(){
@@ -296,7 +296,7 @@ function renderAbility(){
  $('abilityDesc').textContent=stand.desc;
  $('abilityUses').textContent=usedNow?'Charge spent':'1 charge available';
  const btn=$('abilityBtn');btn.disabled=busy||game.game_over()||usedNow||aiTurn;
- btn.textContent=usedNow?'ABILITY USED':abilityTarget?'CANCEL TARGETING':'ACTIVATE ABILITY';
+ btn.textContent=usedNow?'ИСПОЛЬЗОВАНО':abilityTarget?'ОТМЕНИТЬ ВЫБОР':'ACTIVATE ABILITY';
  if(abilityTarget){btn.textContent='CANCEL TARGETING';btn.disabled=busy;}
  const banner=$('effectBanner');
  if(effect){
@@ -338,7 +338,7 @@ function renderBoard(){
 function render(){
  renderBoard();renderMoves();renderStandCards();renderAbility();
  $('coins').textContent=coins;
- $('blackName').textContent=mode==='ai'?'COMPUTER':'PLAYER 2';$('whiteName').textContent=mode==='ai'?'YOU':'PLAYER 1';
+ $('blackName').textContent=mode==='ai'?'COMPUTER':'ИГРОК 2';$('whiteName').textContent=mode==='ai'?'YOU':'ИГРОК 1';
  $('blackStand').textContent=(mode==='ai'?standFor('b').name:standFor('b').name)+' · '+(used.b?'USED':'READY');
  $('whiteStand').textContent=standFor('w').name+' · '+(used.w?'USED':'READY');
  $('blackTurn').textContent=game.turn()==='b'?'ACTIVE':'WAITING';$('blackTurn').classList.toggle('active',game.turn()==='b');
@@ -361,7 +361,7 @@ boardEl.addEventListener('contextmenu',e=>{
  else{annotations.pop();annotations.push([markStart,s]);markStart=null;}
  renderAnnotations();
 });
-setInitialSnapshot();render();say('Choose a Stand, then make your opening move.',true);
+setInitialSnapshot();render();say('Выбери стенд и сделай первый ход.',true);
 })();
 </script>
 </body>
