@@ -3,367 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#11131b">
+<meta name="theme-color" content="#10121b">
+<meta name="description" content="JOJO Chess — шахматная арена со стендами, особыми способностями и выбором рейтинга.">
 <title>JOJO CHESS — Stand Battle</title>
 <style>
-:root{color-scheme:dark;--bg:#11131b;--panel:#1a1d29;--panel2:#222637;--line:#34394d;--text:#f4f3fa;--muted:#9da3b8;--gold:#e5c16b;--green:#85c66b;--violet:#a88bff;--red:#fa777d}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#30284b 0,transparent 34%),radial-gradient(ellipse at 90% 15%,#1d3b43 0,transparent 32%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button{font:inherit}button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-.topbar{height:68px;border-bottom:1px solid #ffffff12;background:#10121bd9;backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(14px,4vw,48px);position:sticky;top:0;z-index:10}
-.brand{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:1.7px;font-size:19px}.brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#d9bc72,#8c68dc);display:grid;place-items:center;color:#191321;font-size:19px;box-shadow:0 5px 20px #9f7de355}.brand span{color:var(--gold)}.topright{display:flex;align-items:center;gap:10px}.beta{font-size:10px;letter-spacing:1.5px;color:var(--gold);border:1px solid #e5c16b55;border-radius:20px;padding:5px 9px}.coin{border:1px solid var(--line);background:#ffffff08;padding:8px 12px;border-radius:20px;color:var(--gold);font-weight:800}
-.layout{width:min(1440px,100%);margin:0 auto;padding:24px clamp(12px,3vw,38px) 40px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(330px,.82fr);gap:22px;align-items:start}
-.play-area{min-width:0}.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800}.game-title{font-size:23px;font-weight:850;letter-spacing:-.7px;margin:3px 0 0}.mode-switch{display:flex;padding:4px;background:#ffffff09;border:1px solid var(--line);border-radius:11px;gap:3px}.mode-switch button{border:0;background:transparent;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;font-size:12px}.mode-switch button.active{background:#39354c;color:#fff}
-.player-strip{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#1a1d29;border:1px solid var(--line);border-radius:12px;margin:10px 0}.player-id{display:flex;align-items:center;gap:10px;min-width:0}.player-orb{width:33px;height:33px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:linear-gradient(140deg,#51446d,#282b40);border:1px solid #ffffff20}.player-copy{min-width:0}.player-copy b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player-copy small{color:var(--muted);font-size:10px;letter-spacing:.5px}.turn-pill{font-size:10px;padding:5px 8px;border:1px solid #ffffff1b;border-radius:20px;color:var(--muted);white-space:nowrap}.turn-pill.active{color:var(--green);border-color:#85c66b55;background:#85c66b0d}
-.board-shell{width:min(100%,760px);margin:0 auto;position:relative;padding:8px;border-radius:17px;background:linear-gradient(145deg,#d4bd7a,#65527e 48%,#47717a);box-shadow:0 18px 55px #0008,0 0 35px #9d7af41a}
-.board-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:9px;overflow:hidden;background:#d9d4c6}.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;user-select:none;touch-action:manipulation}
-.square{position:relative;display:grid;place-items:center;cursor:pointer;font-size:clamp(28px,5.5vw,66px);line-height:1;min-width:0;min-height:0}.square.light{background:#e8e4d7;color:#282633}.square.dark{background:#777d9a;color:#20212a}.square.selected{background:#e5d36e!important}.square.last{box-shadow:inset 0 0 0 100px #eedb7842}.square.legal:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#24232c55}.square.legal.occupied:after{width:88%;height:88%;background:transparent;border:5px solid #29273566}.square.foresight:before{content:"";position:absolute;inset:5px;border:2px dashed #8765e8;border-radius:5px;pointer-events:none}
-.piece{z-index:2;filter:drop-shadow(0 3px 1px #0005);transform:translateY(-1px)}.piece.w{color:#fff;text-shadow:0 2px 3px #35313d,1px 0 #35313d,-1px 0 #35313d}.piece.b{color:#23222b;text-shadow:0 1px 1px #f4edddaa}
-.coord{position:absolute;font-size:9px;font-weight:800;opacity:.65;left:4px;bottom:2px;pointer-events:none}.light .coord{color:#51505b}.dark .coord{color:#f3f0e8}
-.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}.board-note{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;padding:9px 3px 0}.board-note b{color:#d7c58d;font-weight:650}
-.underboard{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}.action-row{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#ffffff09;color:var(--text);border-radius:9px;padding:9px 12px;font-size:11px;font-weight:750;cursor:pointer;transition:.16s}.btn:hover:not(:disabled){background:#ffffff16;border-color:#646b89;transform:translateY(-1px)}.btn:disabled{opacity:.35;cursor:not-allowed}.btn.primary{border:0;background:linear-gradient(110deg,#cbb36e,#a98ddd);color:#171522}.btn.danger{color:#ffb1b5}.statusline{font-size:11px;color:var(--muted)}.statusline strong{color:var(--green)}
-.side{display:flex;flex-direction:column;gap:13px;min-width:0}.panel{background:linear-gradient(155deg,#202434ed,#191c28ed);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 10px 30px #0002}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.panel h2{font-size:14px;letter-spacing:.1px;margin:0;font-weight:850}.panel-kicker{font-size:9px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
-.seat-switch{display:flex;gap:5px}.seat-switch button{background:#ffffff08;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:5px 8px;font-size:10px;cursor:pointer}.seat-switch button.active{color:var(--gold);border-color:#e5c16b66;background:#e5c16b12}
-.stand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stand-card{position:relative;text-align:left;border:1px solid #ffffff12;border-radius:10px;background:#ffffff06;padding:9px;min-height:74px;color:var(--text);cursor:pointer;overflow:hidden;transition:.16s}.stand-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--stand-color);opacity:.85}.stand-card:hover{background:#ffffff10;border-color:#ffffff30}.stand-card.selected{border-color:var(--stand-color);background:color-mix(in srgb,var(--stand-color) 13%,#1b1e2b);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--stand-color) 35%,transparent)}.stand-top{display:flex;align-items:center;gap:7px;margin-bottom:5px}.stand-icon{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--stand-color) 22%,#202334);color:var(--stand-color);font-size:14px;font-weight:900}.stand-name{font-size:10px;line-height:1.25;font-weight:850;letter-spacing:.1px}.stand-tag{font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}.stand-state{position:absolute;right:7px;top:7px;font-size:8px;color:var(--green)}
-.ability-box{border:1px solid #9c83e344;background:linear-gradient(135deg,#322a4a8f,#202637);border-radius:12px;padding:13px}.ability-title{display:flex;justify-content:space-between;gap:10px;align-items:center}.ability-title b{font-size:13px}.ability-title span{font-size:8px;letter-spacing:1px;color:var(--violet);font-weight:900}.ability-desc{color:#c0c3d2;font-size:11px;line-height:1.55;margin:7px 0 11px}.ability-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ability-foot .btn{flex:1}.once{font-size:9px;color:var(--muted)}
-.effect-banner{display:none;margin-top:10px;padding:9px 10px;border-radius:9px;background:#8b6fe41a;border:1px solid #a88bff45;color:#d9ccff;font-size:10px;line-height:1.4}.effect-banner.show{display:block}
-.moves{max-height:142px;overflow:auto;background:#11141e;border:1px solid #ffffff0c;border-radius:9px;padding:9px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:11px;color:#d9dbe5;font-variant-numeric:tabular-nums}.move-row{display:flex;gap:8px}.move-no{color:#788098;width:18px}.empty{color:var(--muted);font-size:11px}
-.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.rule{background:#ffffff06;border-radius:9px;padding:9px}.rule b{font-size:10px;display:block;margin-bottom:3px}.rule span{font-size:9px;color:var(--muted);line-height:1.4}
-.footer-note{font-size:10px;color:#858ba1;line-height:1.55;margin:0}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#24283a;border:1px solid #5b627d;color:#fff;padding:11px 16px;border-radius:12px;box-shadow:0 12px 35px #0008;z-index:30;font-size:12px;transition:.2s;max-width:min(90vw,540px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr) 330px;gap:14px}.panel{padding:13px}.stand-grid{gap:6px}.stand-card{padding:8px}}
+:root{color-scheme:dark;--bg:#10121b;--panel:#1a1e2b;--panel2:#22283a;--line:#343c55;--text:#f4f3fa;--muted:#9ba4bc;--gold:#e5c16b;--green:#85cf9a;--violet:#ad94ff;--cyan:#83d9e8;--red:#ff858e}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 9% -8%,#45315c 0,transparent 35%),radial-gradient(ellipse at 94% 13%,#1d4a52 0,transparent 31%),linear-gradient(145deg,#11131d,#141827 55%,#11131b);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select{font:inherit}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.topbar{height:68px;border-bottom:1px solid #ffffff12;background:#10121bdb;backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(14px,4vw,48px);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:1.9px;font-size:19px}.brand-mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#edcf83,#8a70ce 70%);display:grid;place-items:center;color:#191522;font-size:19px;box-shadow:0 6px 22px #a88bff55}.brand span{color:var(--gold)}.topright{display:flex;align-items:center;gap:9px}.beta{font-size:9px;letter-spacing:1.5px;color:var(--gold);border:1px solid #e5c16b55;border-radius:20px;padding:5px 9px}.coin,.elo-chip{border:1px solid var(--line);background:#ffffff08;padding:8px 12px;border-radius:20px;font-size:11px;color:var(--gold);font-weight:850;white-space:nowrap}.elo-chip{color:#d8d0ff}.topright b{font-variant-numeric:tabular-nums}
+.layout{width:min(1480px,100%);margin:0 auto;padding:24px clamp(12px,3vw,38px) 42px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,.82fr);gap:22px;align-items:start}
+.arena{min-width:0}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 15px}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:900}.hero h1{font-size:clamp(22px,2.6vw,32px);line-height:1.05;letter-spacing:-1px;margin:5px 0 0}.hero p{font-size:11px;color:var(--muted);margin:7px 0 0}
+.mode-switch{display:flex;gap:4px;padding:4px;border:1px solid var(--line);background:#ffffff08;border-radius:11px;flex-shrink:0}.mode-switch button{border:0;background:transparent;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:800}.mode-switch button.active{background:#403756;color:#fff;box-shadow:inset 0 0 0 1px #a88bff44}
+.elo-panel{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px;background:linear-gradient(115deg,#202537e8,#1b2030e8);border:1px solid var(--line);border-radius:13px;margin-bottom:12px}.elo-control label{display:block;color:var(--muted);font-size:9px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:5px}.elo-control select{width:100%;border:1px solid #414a66;background:#151a28;color:var(--text);border-radius:8px;padding:9px 10px;font-size:12px;font-weight:800;outline-offset:2px}.elo-help{grid-column:1/-1;color:#838da7;font-size:9px;margin-top:-3px}
+.player-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:#1a1e2b;border:1px solid var(--line);border-radius:12px;margin:9px 0}.player-id{display:flex;align-items:center;gap:10px;min-width:0}.player-orb{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#55476e,#282d43);border:1px solid #ffffff22;font-size:16px;color:#e4d7ff;flex-shrink:0}.player-copy{min-width:0}.player-copy b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player-copy small{display:block;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.turn-pill{font-size:9px;letter-spacing:1px;padding:4px 8px;border:1px solid #ffffff20;border-radius:20px;color:var(--muted);white-space:nowrap}.turn-pill.active{color:var(--green);border-color:#85cf9a66;background:#85cf9a10}.stand-badge{font-size:8px;color:#a8b2ca;letter-spacing:.8px}
+.board-shell{width:min(100%,760px);margin:0 auto;padding:8px;border-radius:17px;background:linear-gradient(145deg,#dbc77f,#74618f 48%,#477987);box-shadow:0 20px 60px #0008,0 0 32px #9d7af41a;position:relative}
+.board-wrap{position:relative;width:100%;aspect-ratio:1;border-radius:9px;overflow:hidden;background:#d9d4c6;isolation:isolate}
+.board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;user-select:none;touch-action:manipulation;z-index:1}
+.square{position:relative;display:grid;place-items:center;cursor:pointer;font-size:clamp(28px,5.5vw,67px);line-height:1;min-width:0;min-height:0;transition:filter .12s}
+.square.light{background:#e8e4d8;color:#292938}.square.dark{background:#737e99;color:#20232d}.square.selected{background:#ead773!important}.square.last{box-shadow:inset 0 0 0 100px #e9d47a42}.square.legal:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#27283c55;z-index:0}.square.legal.occupied:after{width:88%;height:88%;background:transparent;border:5px solid #29273566}.square.skill-target{z-index:2;box-shadow:inset 0 0 0 3px #f4d36c;animation:targetGlow 1.15s ease-in-out infinite alternate}.square.foresight:before{content:"";position:absolute;inset:5px;border:2px dashed #8469dc;border-radius:5px;pointer-events:none;z-index:3}.square.stand-square{box-shadow:inset 0 0 0 2px #cdb3ff55}
+.piece-wrap{position:relative;display:grid;place-items:center;z-index:2;width:100%;height:100%}.piece{z-index:2;filter:drop-shadow(0 3px 1px #0005);transform:translateY(-1px)}.piece.w{color:#fff;text-shadow:0 2px 3px #35313d,1px 0 #35313d,-1px 0 #35313d}.piece.b{color:#23222b;text-shadow:0 1px 1px #f4edddaa}
+.stand-sigil{position:absolute;right:4%;top:4%;width:25%;height:25%;min-width:13px;min-height:13px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:clamp(8px,1.15vw,13px);font-weight:950;background:linear-gradient(145deg,#f6df92,#a88bff);color:#171522;border:1px solid #fff9;box-shadow:0 0 0 2px #171522aa,0 0 15px #c8a9ff;animation:sigilPulse 2.1s ease-in-out infinite}
+.coord{position:absolute;z-index:4;font-size:9px;font-weight:900;opacity:.65;left:4px;bottom:2px;pointer-events:none}.light .coord{color:#50505c}.dark .coord{color:#f3f0e8}
+.arrows,.fx-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.arrows{z-index:5}.fx-layer{z-index:6;overflow:hidden}
+.fx-screen{position:absolute;inset:0;pointer-events:none;animation:screenFlash .75s ease-out forwards}.fx-screen.fx-time{background:linear-gradient(130deg,#6ac9ff35,#9c89ff24);animation:timeWash .95s ease-out forwards}.fx-screen.fx-bomb{background:#ff617522}.fx-screen.fx-heaven{background:#fff5c633}.fx-screen.fx-emerald{background:#64ffc51c}.fx-screen.fx-zip{background:#79eaff1f}.fx-screen.fx-diamond{background:#ff9bd126}.fx-screen.fx-crimson{background:#a9577f2a}.fx-screen.fx-chariot{background:#d5e6ff25}
+.fx-impact{position:absolute;width:12.5%;height:12.5%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle, #fff8 0 6%,var(--impact) 10% 18%,transparent 70%);animation:impactPop .82s cubic-bezier(.15,.8,.25,1) forwards;pointer-events:none}.fx-impact:before,.fx-impact:after{content:"";position:absolute;inset:20%;border:3px solid var(--impact);border-radius:50%;animation:ringOut .75s ease-out forwards}.fx-impact:after{inset:4%;animation-delay:.09s;opacity:.6}
+.fx-star,.fx-barrage{--impact:#e9c36b}.fx-time{--impact:#8acbff}.fx-gold{--impact:#f3ce6e}.fx-heaven{--impact:#fff3bf}.fx-diamond{--impact:#ff9dc9}.fx-bomb{--impact:#ff777e}.fx-crimson{--impact:#e18cae}.fx-emerald{--impact:#67e8b3}.fx-chariot{--impact:#b8d7ff}.fx-zip{--impact:#80e7ee}
+.fx-label{position:absolute;left:50%;top:7%;transform:translateX(-50%);white-space:nowrap;border:1px solid #ffffff48;background:#161827d9;color:#f8e9ba;border-radius:20px;padding:6px 12px;font-size:10px;letter-spacing:1.4px;font-weight:950;animation:labelPop 1.2s ease-out forwards;box-shadow:0 5px 18px #0008}
+.board-note{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:9px;padding:9px 3px 0}.board-note b{color:#dfca88;font-weight:850}
+.underboard{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}.action-row{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#ffffff09;color:var(--text);border-radius:9px;padding:9px 12px;font-size:10px;font-weight:850;letter-spacing:.25px;cursor:pointer;transition:.16s}.btn:hover:not(:disabled){background:#ffffff16;border-color:#68718f;transform:translateY(-1px)}.btn:disabled{opacity:.35;cursor:not-allowed}.btn.primary{border:0;background:linear-gradient(110deg,#d9bd73,#a78be2);color:#181624}.btn.muted{color:var(--muted)}.status{font-size:10px;color:var(--muted);line-height:1.5}.status.ok{color:var(--green)}.status.target{color:var(--gold)}.status.result{color:#f2d68c;font-weight:950;letter-spacing:.8px}
+.side{display:flex;flex-direction:column;gap:13px;min-width:0}.panel{background:linear-gradient(155deg,#202638ed,#191d2bed);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 10px 30px #0002;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px}.panel h2{font-size:13px;letter-spacing:.2px;margin:0;font-weight:950}.panel-kicker{font-size:8px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.seat-switch{display:flex;gap:5px;margin-bottom:10px}.seat-switch[hidden]{display:none}.seat-switch button{background:#ffffff08;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:6px 9px;font-size:9px;font-weight:900;cursor:pointer}.seat-switch button.active{color:var(--gold);border-color:#e5c16b66;background:#e5c16b12}
+.stand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:420px;overflow:auto;padding-right:2px}.stand-card{position:relative;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid #ffffff12;border-radius:10px;background:#ffffff06;padding:9px;min-height:56px;color:var(--text);cursor:pointer;transition:.16s;overflow:hidden}.stand-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--stand-color);opacity:.85}.stand-card:hover:not(:disabled){background:#ffffff10;border-color:#ffffff30;transform:translateY(-1px)}.stand-card.selected{border-color:var(--stand-color);background:color-mix(in srgb,var(--stand-color) 15%,#1b1e2b);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--stand-color) 33%,transparent)}.stand-card:disabled{opacity:.75;cursor:default}.stand-icon{width:29px;height:29px;border-radius:9px;flex-shrink:0;display:grid;place-items:center;background:color-mix(in srgb,var(--stand-color) 23%,#202334);color:var(--stand-color);font-size:17px;font-weight:950}.stand-copy{min-width:0}.stand-copy b{display:block;font-size:10px;line-height:1.2}.stand-copy small{display:block;font-size:7px;color:var(--muted);letter-spacing:1px;margin-top:4px}
+.stand-note{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:9px;margin:10px 1px 0;line-height:1.5}
+.stand-profile{display:flex;align-items:center;gap:9px;padding:10px;background:#ffffff06;border:1px solid #ffffff12;border-radius:10px;margin-bottom:10px}.profile-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#a88bff1d;color:#d8caff;font-size:17px}.profile-copy b{display:block;font-size:11px}.profile-copy small{color:var(--muted);font-size:9px}.anchor-tag{margin-left:auto;text-align:right;font-size:8px;color:var(--gold);letter-spacing:.7px}
+.skill-list{display:grid;gap:9px}.skill-card{position:relative;padding:11px;border:1px solid #ffffff17;border-radius:11px;background:linear-gradient(135deg,#ffffff08,#ffffff03);transition:.18s;overflow:hidden}.skill-card.targeting{border-color:#e4c36e;box-shadow:0 0 0 1px #e4c36e38,0 0 24px #e4c36e16}.skill-card.targeting:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,#e5c16b11,transparent);transform:translateX(-100%);animation:sheen 1.4s ease-in-out infinite}
+.skill-top{display:flex;align-items:center;gap:8px;position:relative;z-index:1}.skill-num{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#a88bff1d;color:#d2c3ff;font-size:10px;font-weight:950}.skill-name{min-width:0;flex:1}.skill-name b{display:block;font-size:11px;letter-spacing:.3px}.skill-name small{display:block;color:var(--gold);font-size:8px;font-weight:850;letter-spacing:1px;margin-top:2px}.charge{font-size:7px;letter-spacing:.8px;color:var(--green);border:1px solid #85cf9a55;border-radius:20px;padding:4px 6px;white-space:nowrap}.charge.spent{color:#858ba1;border-color:#858ba144}.skill-desc{font-size:10px;color:#b9c0d2;line-height:1.5;margin:8px 0 9px;position:relative;z-index:1}.skill-btn{width:100%;border:1px solid #7d6aab88;border-radius:8px;padding:8px;background:linear-gradient(100deg,#a78be2,#6d6a9c);color:#151624;font-weight:950;font-size:9px;letter-spacing:.7px;cursor:pointer;position:relative;z-index:1;transition:.16s}.skill-btn:hover:not(:disabled){filter:brightness(1.13);transform:translateY(-1px)}.skill-btn:disabled{filter:grayscale(.55);opacity:.45;cursor:not-allowed}.skill-btn.active{background:linear-gradient(100deg,#f1d57d,#c59a58)}
+.effect-list{display:grid;gap:6px}.effect-row{display:flex;justify-content:space-between;gap:8px;padding:8px 9px;border-radius:8px;background:#8b7ce019;border:1px solid #a88bff2a}.effect-row b{font-size:9px}.effect-row span{font-size:8px;color:#b9b2d8}.empty-effects{color:var(--muted);font-size:10px}
+.moves{max-height:190px;overflow:auto;background:#11141e;border:1px solid #ffffff0c;border-radius:9px;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px;font-size:10px;color:#d9dbe5;font-variant-numeric:tabular-nums}.log-row{display:flex;gap:7px;min-width:0}.log-side{color:#8f98b1;font-size:8px;font-weight:950;width:23px;flex-shrink:0}.skill-log{color:#f1d58f}.empty{color:var(--muted);font-size:10px;grid-column:1/-1}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.rule{background:#ffffff06;border-radius:9px;padding:8px}.rule b{font-size:9px;display:block;margin-bottom:3px}.rule span{font-size:8px;color:var(--muted);line-height:1.45}
+.footer-note{font-size:9px;color:#858da4;line-height:1.55;margin:0}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#24283a;border:1px solid #5b627d;color:#fff;padding:11px 16px;border-radius:12px;box-shadow:0 12px 35px #0008;z-index:50;font-size:11px;transition:.22s;max-width:min(90vw,540px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes targetGlow{from{filter:brightness(1)}to{filter:brightness(1.3)}}@keyframes sigilPulse{0%,100%{box-shadow:0 0 0 2px #171522aa,0 0 9px #c8a9ff}50%{box-shadow:0 0 0 2px #171522aa,0 0 21px #e4ccff}}@keyframes impactPop{0%{opacity:0;transform:scale(.1) rotate(-30deg)}20%{opacity:1;transform:scale(1.12) rotate(0)}100%{opacity:0;transform:scale(1.6) rotate(55deg)}}@keyframes ringOut{0%{transform:scale(.25);opacity:0}25%{opacity:1}100%{transform:scale(1.7);opacity:0}}@keyframes screenFlash{0%{opacity:.75}100%{opacity:0}}@keyframes timeWash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}@keyframes labelPop{0%{opacity:0;transform:translate(-50%,-10px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-5px)}}@keyframes sheen{to{transform:translateX(110%)}}@keyframes boardShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 330px;gap:14px}.panel{padding:12px}.stand-grid{gap:6px}.stand-card{padding:8px}.stand-copy b{font-size:9px}}
 @media(max-width:760px){.layout{grid-template-columns:1fr;max-width:680px;padding-top:16px}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child,.side .panel:nth-child(2){grid-column:1/-1}.board-shell{padding:6px}.square{font-size:clamp(30px,9vw,62px)}}
-@media(max-width:430px){.topbar{height:58px}.brand{font-size:16px}.beta{display:none}.layout{padding-left:9px;padding-right:9px}.game-head{align-items:flex-start;flex-direction:column}.mode-switch{width:100%}.mode-switch button{flex:1}.side{display:flex}.player-strip{padding:8px 10px}.turn-pill{font-size:9px}.square{font-size:clamp(28px,9.3vw,45px)}.board-note{font-size:9px}.panel{padding:13px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:460px){.topbar{height:58px}.brand{font-size:16px}.beta{display:none}.layout{padding-left:9px;padding-right:9px}.hero{align-items:flex-start;flex-direction:column}.mode-switch{width:100%}.mode-switch button{flex:1}.elo-panel{padding:9px;gap:7px}.elo-control select{padding:8px 7px;font-size:10px}.side{display:flex}.player-strip{padding:8px 10px}.turn-pill{font-size:8px}.square{font-size:clamp(28px,9.3vw,46px)}.board-note{font-size:8px}.moves{max-height:150px}.player-orb{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="topbar">
  <div class="brand"><div class="brand-mark">✦</div><div>JOJO <span>CHESS</span></div></div>
- <div class="topright"><div class="beta">БИТВА СТЕНДОВ · БЕТА</div><div class="coin">✧ <b id="coins">0</b> МОНЕТЫ</div></div>
+ <div class="topright"><div class="beta">STAND BATTLE · 2.0</div><div class="elo-chip">ELO <b id="eloValue">500</b></div><div class="coin">✧ <b id="coins">0</b> МОНЕТ</div></div>
 </header>
 <main class="layout">
-<section class="play-area">
- <div class="game-head"><div><div class="eyebrow">БИТВА НАЧИНАЕТСЯ</div><div class="game-title">Арена стендов</div></div>
-  <div class="mode-switch"><button id="aiTab" class="active">С КОМПЬЮТЕРОМ</button><button id="localTab">ЛОКАЛЬНАЯ ДУЭЛЬ</button></div>
+<section class="arena">
+ <div class="hero">
+  <div><div class="eyebrow">THE BATTLE BEGINS</div><h1>Арена стендов</h1><p>Обычные шахматы. Необычные способности.</p></div>
+  <div class="mode-switch"><button id="modeAI" class="active">С КОМПЬЮТЕРОМ</button><button id="modeLocal">НА ОДНОМ УСТРОЙСТВЕ</button></div>
  </div>
+ <section class="elo-panel" aria-label="Настройки рейтинга">
+  <div class="elo-control"><label for="playerElo">ТВОЙ СТАРТОВЫЙ ELO</label><select id="playerElo"></select></div>
+  <div class="elo-control"><label for="aiElo">СИЛА КОМПЬЮТЕРА</label><select id="aiElo"></select></div>
+  <div class="elo-help">Выбранный ELO — стартовый рейтинг профиля. После игры против компьютера рейтинг меняется по результату; сила бота — приблизительная настройка сложности.</div>
+ </section>
  <div class="player-strip">
-  <div class="player-id"><div class="player-orb">◈</div><div class="player-copy"><b id="blackName">КОМПЬЮТЕР</b><small id="blackStand">THE WORLD · ГОТОВ</small></div></div>
-  <span class="turn-pill" id="blackTurn">WAITING</span>
+  <div class="player-id"><div class="player-orb">◈</div><div class="player-copy"><b id="blackName">КОМПЬЮТЕР</b><small id="blackStandName">THE WORLD</small></div></div>
+  <div class="player-right"><span class="turn-pill" id="blackTurn">ОЖИДАНИЕ</span><span class="stand-badge" id="blackBadge">СТЕНД АКТИВЕН</span></div>
  </div>
- <div class="board-shell"><div class="board-wrap"><svg id="arrows" class="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg><div id="board" class="board" role="grid" aria-label="Шахматная доска"></div></div></div>
- <div class="board-note"><span>ПКМ: <b>НАРИСОВАТЬ СТРЕЛКУ</b></span><span id="boardState">КЛАССИЧЕСКИЕ ПРАВИЛА</span></div>
+ <div class="board-shell">
+  <div class="board-wrap"><svg id="arrows" class="arrows" viewBox="0 0 800 800" aria-hidden="true"></svg><div id="board" class="board" role="grid" aria-label="Шахматная доска"></div><div id="fxLayer" class="fx-layer" aria-hidden="true"></div></div>
+ </div>
+ <div class="board-note"><span>ПКМ: <b>СТРЕЛКА / КРУГ</b></span><span id="boardState">КЛАССИЧЕСКИЕ ПРАВИЛА</span><span>✦ <b>ОСОБАЯ ПЕШКА</b></span></div>
  <div class="player-strip">
-  <div class="player-id"><div class="player-orb">✦</div><div class="player-copy"><b id="whiteName">ТЫ</b><small id="whiteStand">STAR PLATINUM · READY</small></div></div>
-  <span class="turn-pill active" id="whiteTurn">YOUR TURN</span>
+  <div class="player-id"><div class="player-orb">✦</div><div class="player-copy"><b id="whiteName">ТЫ</b><small id="whiteStandName">STAR PLATINUM</small></div></div>
+  <div class="player-right"><span class="turn-pill active" id="whiteTurn">ХОД</span><span class="stand-badge" id="whiteBadge">СТЕНД АКТИВЕН</span></div>
  </div>
  <div class="underboard">
-  <div class="action-row"><button class="btn primary" id="newGame">↻ НОВАЯ ИГРА</button><button class="btn" id="undo">↶ ОТМЕНИТЬ</button><button class="btn" id="flip">⇄ ПЕРЕВЕРНУТЬ</button><button class="btn" id="clearMarks">УБРАТЬ РИСУНКИ</button></div>
-  <div class="statusline" id="status"><strong>READY</strong> · Choose your move.</div>
+  <div class="action-row"><button class="btn primary" id="newGame">↻ НОВАЯ ПАРТИЯ</button><button class="btn" id="undo">↶ ОТМЕНИТЬ</button><button class="btn" id="flip">⇄ ПЕРЕВЕРНУТЬ</button><button class="btn muted" id="clearMarks">УБРАТЬ РИСУНКИ</button></div>
+  <div class="status ok" id="status">Выбери стенд и начинай.</div>
  </div>
 </section>
 <aside class="side">
  <section class="panel">
-  <div class="panel-head"><h2>Выбери стенд</h2><span class="panel-kicker" id="standOwnerLabel">ИГРОК БЕЛЫМИ</span></div>
-  <div class="seat-switch" id="seatSwitch" style="display:none;margin-bottom:10px"><button class="active" data-seat="w">WHITE</button><button data-seat="b">ЧЁРНЫЕ</button></div>
+  <div class="panel-head"><h2>Выбор стенда</h2><span class="panel-kicker" id="standOwnerLabel">ТВОЙ СТЕНД</span></div>
+  <div class="seat-switch" id="seatSwitch" hidden><button class="active" data-seat="w">ИГРОК 1 · БЕЛЫЕ</button><button data-seat="b">ИГРОК 2 · ЧЁРНЫЕ</button></div>
   <div class="stand-grid" id="standGrid"></div>
-  <p class="footer-note" style="margin-top:10px">Each Stand has one unique ability per game. Выбери стенд до первого хода.</p>
+  <div class="stand-note"><span>Стенд привязан к одной пешке.</span><span>Выбери до первого хода.</span></div>
  </section>
  <section class="panel">
-  <div class="panel-head"><h2>Способность стенда</h2><span class="panel-kicker">ОДИН РАЗ ЗА ПАРТИЮ</span></div>
-  <div class="ability-box">
-   <div class="ability-title"><b id="abilityName">ORA GUARD</b><span id="abilityType">DEFENCE</span></div>
-   <p class="ability-desc" id="abilityDesc">Protect one friendly piece from capture during the opponent's next turn.</p>
-   <div class="ability-foot"><button class="btn primary" id="abilityBtn">АКТИВИРОВАТЬ</button><span class="once" id="abilityUses">Заряд доступен</span></div>
-  </div>
-  <div class="effect-banner" id="effectBanner"></div>
+  <div class="panel-head"><h2>Способности стенда</h2><span class="panel-kicker">2 УМЕНИЯ</span></div>
+  <div class="stand-profile"><div class="profile-icon" id="skillStandIcon">✦</div><div class="profile-copy"><b id="skillStandName">Star Platinum</b><small>Точка силы: особая пешка</small></div><div class="anchor-tag" id="anchorLabel">e2</div></div>
+  <div class="skill-list" id="skillList"></div>
  </section>
  <section class="panel">
-  <div class="panel-head"><h2>История ходов</h2><span class="panel-kicker">ЗАПИСЬ ПАРТИИ</span></div>
-  <div class="moves" id="moves"><div class="empty">Пока нет ходов. Сделай первый ход.</div></div>
+  <div class="panel-head"><h2>Активные эффекты</h2><span class="panel-kicker">STATUS</span></div>
+  <div class="effect-list" id="activeEffects"><span class="empty-effects">Нет активных эффектов</span></div>
  </section>
  <section class="panel">
-  <div class="panel-head"><h2>Как работают способности</h2><span class="panel-kicker">ПРАВИЛА БАЛАНСА</span></div>
+  <div class="panel-head"><h2>История партии</h2><span class="panel-kicker">MATCH LOG</span></div>
+  <div class="moves" id="moves"><div class="empty">Пока нет ходов.</div></div>
+ </section>
+ <section class="panel">
+  <div class="panel-head"><h2>Правила способностей</h2><span class="panel-kicker">BALANCE</span></div>
   <div class="rules">
-   <div class="rule"><b>Один заряд</b><span>Каждую способность можно применить один раз за партию.</span></div>
-   <div class="rule"><b>Твой ход сохраняется</b><span>Активация способности не заменяет обычный шахматный ход.</span></div>
-   <div class="rule"><b>Без тупиков</b><span>Способность не оставит игрока без легального хода: ограничение снимется, если понадобится.</span></div>
-   <div class="rule"><b>Правила шахмат</b><span>Шах, мат, рокировка и превращение пешки работают по обычным правилам шахмат.</span></div>
+   <div class="rule"><b>Одна особая пешка</b><span>У каждой стороны своя отмеченная пешка. Она переносит силу стенда.</span></div>
+   <div class="rule"><b>Два умения</b><span>Каждое можно применить один раз за партию. За один ход — одно умение.</span></div>
+   <div class="rule"><b>Ход сохраняется</b><span>После способности всё ещё можно сделать обычный шахматный ход.</span></div>
+   <div class="rule"><b>Защита короля</b><span>Умения не могут оставить своего короля под шахом. Король не является целью ударов.</span></div>
   </div>
  </section>
- <p class="footer-note">ПРОТОТИП · Локальная игра и простой компьютерный соперник. Онлайн-матчмейкинг, аккаунты и рейтинговый ELO пока не подключены.</p>
+ <p class="footer-note">Прототип 2.0 · Онлайн-матчмейкинг и сетевые аккаунты пока не подключены. Сила компьютера приблизительная и не является официальным рейтингом FIDE.</p>
 </aside>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-<script>
-(function(){
-'use strict';
-const $=id=>document.getElementById(id);
-const boardEl=$('board'),statusEl=$('status'),toastEl=$('toast'),movesEl=$('moves');
-if(typeof Chess==='undefined'){
- statusEl.textContent='Не удалось загрузить шахматный движок. Проверь подключение к интернету и обнови страницу.';
- $('boardState').textContent='ENGINE NOT LOADED';$('abilityBtn').disabled=true;return;
-}
-const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
-const STANDS=[
- {id:'star',name:'Star Platinum',icon:'✦',color:'#9b8cff',tag:'PRECISION',ability:'ORA Guard',kind:'shield',target:'own',type:'ЗАЩИТА',desc:'Выбери свою фигуру (кроме короля). Её нельзя будет взять в течение следующего хода соперника.'},
- {id:'stw',name:'Star Platinum: The World',icon:'◷',color:'#7e9eff',tag:'TIME CONTROL',ability:'Time Stop',kind:'noCapture',type:'ТЕМП',desc:'На следующем ходу соперник не сможет брать фигуры. Если после ограничения не останется легальных ходов, эффект отменится.'},
- {id:'world',name:'The World',icon:'⌛',color:'#f0c66f',tag:'DOMINANCE',ability:'Clock Pressure',kind:'queenSeal',type:'КОНТРОЛЬ',desc:'Ферзь соперника не сможет ходить в течение следующего хода. Если других легальных ответов не останется, ограничение снимется.'},
- {id:'twoh',name:'The World Over Heaven',icon:'◇',color:'#f0f0ff',tag:'REALITY',ability:'Reality Rewrite',kind:'lockPiece',target:'enemy',type:'CONTROL',desc:'Выбери чужую фигуру (кроме короля). Она не сможет ходить в течение следующего хода соперника.'},
- {id:'crazy',name:'Crazy Diamond',icon:'✧',color:'#ff91bf',tag:'RESTORATION',ability:'Restoration',kind:'revive',type:'ВОССТАНОВЛЕНИЕ',desc:'Если на следующем ходу соперник возьмёт твою фигуру, на первой свободной клетке твоей начальной горизонтали появится пешка.'},
- {id:'killer',name:'Killer Queen',icon:'◉',color:'#ff8a85',tag:'TRAP',ability:'Bites the Dust',kind:'blockSquare',target:'empty',type:'КОНТРОЛЬ ЗОНЫ',desc:'Выбери пустую клетку. Соперник не сможет перейти на неё в течение следующего хода.'},
- {id:'crimson',name:'King Crimson',icon:'⏳',color:'#dc8a9e',tag:'FORESIGHT',ability:'Epitaph',kind:'foresight',type:'ПРЕДВИДЕНИЕ',desc:'Покажи все клетки, на которые соперник сможет легально сходить следующим ходом. Правила ходов не меняются.'},
- {id:'hierophant',name:'Hierophant Green',icon:'❖',color:'#76d4b0',tag:'BARRIER',ability:'Emerald Net',kind:'blockFile',target:'file',type:'AREA CONTROL',desc:'Выбери вертикаль. Соперник не сможет завершить ход ни на одной клетке этой вертикали в течение следующего хода.'},
- {id:'gold',name:'Gold Experience',icon:'❋',color:'#e4c66d',tag:'LIFE FORCE',ability:'Life Giver',kind:'longShield',target:'pawn',type:'DEFENCE',desc:'Выбери свою пешку. Она будет защищена от взятия в течение двух следующих ходов соперника.'},
- {id:'silver',name:'Silver Chariot',icon:'➶',color:'#a9c5e8',tag:'QUICK DRAW',ability:'Rapier Lock',kind:'lockType',type:'CONTROL',pieceType:'n',desc:'Кони соперника не смогут ходить в течение следующего хода. Если легальных ответов не останется, ограничение снимется.'},
- {id:'sticky',name:'Sticky Fingers',icon:'⌁',color:'#8ed5ea',tag:'ZIPPER',ability:'Zipper Seal',kind:'lockType',type:'CONTROL',pieceType:'r',desc:'Ладьи соперника не смогут ходить в течение следующего хода. Если легальных ответов не останется, ограничение снимется.'}
-];
-let game=new Chess(),mode='ai',flipped=false,busy=false,selected=null,legal=[],abilityTarget=null,effect=null;
-let standBySide={w:'star',b:'world'},standOwner='w',used={w:false,b:false},log=[],lastMove=null,coins=(()=>{try{const n=Number(localStorage.getItem('jojoCoins')||0);return Number.isFinite(n)&&n>=0?n:0}catch(e){return 0}})(),awarded=false;
-let snapshots=[],annotations=[],markStart=null,toastTimer=null;
-const clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
-const sideName=s=>s==='w'?'белых':'чёрных';
-const opposite=s=>s==='w'?'b':'w';
-const standFor=s=>STANDS.find(x=>x.id===standBySide[s])||STANDS[0];
-function notify(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2400)}
-function say(msg,good=false){statusEl.innerHTML='';const b=document.createElement('strong');b.textContent=good?'ГОТОВО':'ВНИМАНИЕ';statusEl.append(b,document.createTextNode(' · '+msg))}
-function captureState(){return {fen:game.fen(),mode,flipped,used:clone(used),standBySide:clone(standBySide),standOwner,effect:clone(effect),log:log.slice(),lastMove:clone(lastMove),coins,awarded}}
-function saveState(){snapshots.push(captureState());if(snapshots.length>100)snapshots.shift()}
-function restoreState(s){game.load(s.fen);mode=s.mode;flipped=s.flipped;used=clone(s.used);standBySide=clone(s.standBySide);standOwner=s.standOwner;effect=clone(s.effect);log=s.log.slice();lastMove=clone(s.lastMove);coins=s.coins;awarded=s.awarded;abilityTarget=null;selected=null;legal=[];busy=false;render();say('Последнее действие отменено.')}
-function setInitialSnapshot(){snapshots=[captureState()]}
-function getPieceValue(t){return ({p:1,n:3,b:3,r:5,q:9,k:100})[t]||0}
-function allMoves(){return game.moves({verbose:true})}
-function capturedSquare(m){return String(m.flags||'').includes('e')?m.to[0]+m.from[1]:m.to;}
-function filteredMoves(){
- const all=allMoves();if(!effect||effect.targetSide!==game.turn()||effect.type==='foresight')return all;
- const filtered=all.filter(m=>{
-  if(effect.type==='shield')return !(capturedSquare(m)===effect.square&&m.captured);
-  if(effect.type==='noCapture')return !m.captured;
-  if(effect.type==='queenSeal')return (game.get(m.from)||{}).type!=='q';
-  if(effect.type==='lockPiece')return m.from!==effect.square;
-  if(effect.type==='blockSquare')return m.to!==effect.square;
-  if(effect.type==='blockFile')return m.to[0]!==effect.file;
-  if(effect.type==='lockType')return (game.get(m.from)||{}).type!==effect.pieceType;
-  if(effect.type==='longShield')return !(capturedSquare(m)===effect.square&&m.captured);
-  return true;
- });
- if(filtered.length===0){const name=effect.name;effect=null;notify(name+' отменена: иначе у соперника не осталось бы легальных ходов.');return all;}
- return filtered;
-}
-function targetPrompt(){if(!abilityTarget)return '';return abilityTarget.target==='own'?'Выбери свою фигуру (кроме короля).':abilityTarget.target==='pawn'?'Выбери свою пешку.':abilityTarget.target==='enemy'?'Выбери чужую фигуру (кроме короля).':abilityTarget.target==='empty'?'Выбери пустую клетку.':'Выбери клетку в вертикали, которую нужно закрыть.'}
-function setAbilityEffect(stand,extra={}){
- const owner=game.turn(),targetSide=opposite(owner);
- effect={type:stand.kind,owner,targetSide,name:stand.name,ability:stand.ability,...(stand.kind==='longShield'?{remaining:2}:{}),...extra};
- used[owner]=true;abilityTarget=null;selected=null;legal=[];
- saveState();render();say('Способность '+stand.ability+' активирована. Теперь сделай обычный ход.',true);notify(stand.ability+' активирована — твой ход продолжается.');
-}
-function startAbility(){
- if(busy||game.game_over())return;
- const side=game.turn(),stand=standFor(side);
- if(mode==='ai'&&side==='b'){notify('Чёрным стендом управляет компьютер.');return;}
- if(used[side]){notify('Этот стенд уже использовал способность.');return;}
- if(abilityTarget){abilityTarget=null;render();say('Выбор способности отменён.');return;}
- if(stand.target){abilityTarget={stand,target:stand.target};selected=null;legal=[];render();say(targetPrompt());return;}
- setAbilityEffect(stand);
-}
-function chooseAbilityTarget(square){
- const side=game.turn(),p=game.get(square),cfg=abilityTarget,stand=cfg.stand;
- if(cfg.target==='own'&&(!p||p.color!==side||p.type==='k')){notify('Выбери свою фигуру, кроме короля.');return}
- if(cfg.target==='pawn'&&(!p||p.color!==side||p.type!=='p')){notify('Выбери свою пешку.');return}
- if(cfg.target==='enemy'&&(!p||p.color!==opposite(side)||p.type==='k')){notify('Выбери чужую фигуру, кроме короля.');return}
- if(cfg.target==='empty'&&p){notify('Эта клетка занята. Выбери пустую клетку.');return}
- const extra=cfg.target==='file'?{file:square[0]}:{square};
- setAbilityEffect(stand,extra);
-}
-function selectSquare(s){selected=s;legal=filteredMoves().filter(m=>m.from===s);render()}
-function onSquare(s){
- if(busy||game.game_over())return;
- if(abilityTarget){chooseAbilityTarget(s);return;}
- const p=game.get(s);
- if(selected&&legal.some(m=>m.to===s)){playMove(selected,s);return;}
- if(p&&p.color===game.turn()){selectSquare(s);return;}
- selected=null;legal=[];render();
-}
-function playMove(from,to){
- if(busy)return;
- const allowed=filteredMoves();if(!allowed.some(m=>m.from===from&&m.to===to)){notify('Этот ход запрещён правилами.');return;}
- const mover=game.turn();let move;
- try{move=game.move({from,to,promotion:'q'});}catch(e){move=null}
- if(!move){notify('Шахматный движок отклонил этот ход.');return;}
- if(effect&&effect.owner===mover&&(effect.type==='shield'||effect.type==='longShield')&&effect.square===from)effect.square=to;
- log.push({san:move.san,side:mover,from,to});
- lastMove={from,to};selected=null;legal=[];abilityTarget=null;
- resolveEffectAfterMove(mover,move);
- saveState();render();afterMove(mover);
-}
-function resolveEffectAfterMove(mover,move){
- if(!effect||effect.targetSide!==mover)return;
- if(effect.type==='revive'){
-  if(move.captured){
-   const color=effect.owner,rank=color==='w'?'2':'7';let placed=null;
-   for(const f of 'abcdefgh'){const sq=f+rank;if(!game.get(sq)&&game.put({type:'p',color},sq)){placed=sq;break;}}
-   if(placed){log.push({san:'✧ Restored pawn on '+placed,side:color,system:true});notify('Crazy Diamond восстановил пешку на '+placed+'.');}
-   else notify('Crazy Diamond не нашёл свободную клетку на начальной горизонтали.');
-  }
-  effect=null;return;
- }
- if(effect.type==='longShield'){
-  effect.remaining-=1;if(effect.remaining<=0)effect=null;return;
- }
- effect=null;
-}
-function afterMove(mover){
- if(game.game_over()){finishGame();return;}
- if(mode==='ai'&&game.turn()==='b'){busy=true;say('Компьютер обдумывает ход…');setTimeout(aiMove,420);return;}
- say(game.in_check()?'Шах! Найди допустимый ответ.':sideName(game.turn())+' to move.',true);
-}
-function scoreMove(m){
- let score=m.captured?getPieceValue(m.captured)*8-getPieceValue((game.get(m.from)||{}).type):0;
- if(m.promotion)score+=8;
- const test=new Chess(game.fen());test.move({from:m.from,to:m.to,promotion:'q'});
- if(test.in_check())score+=2.2;
- if(['d4','e4','d5','e5'].includes(m.to))score+=.4;
- return score+Math.random()*.7;
-}
-function maybeAiAbility(){
- const stand=standFor('b');if(used.b||effect)return;
- const moves=allMoves();
- if(stand.kind==='noCapture'){
-  const captures=moves.filter(m=>m.captured);
-  if(captures.length&&!game.in_check()){effect={type:'noCapture',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Компьютер активировал '+stand.ability+'. Взятия заблокированы на этот ход.');}
- }else if(stand.kind==='queenSeal'){
-  const queenMoves=moves.filter(m=>(game.get(m.from)||{}).type==='q');
-  if(queenMoves.length){effect={type:'queenSeal',owner:'b',targetSide:'w',name:stand.name,ability:stand.ability};used.b=true;notify('Компьютер активировал '+stand.ability+'. Твой ферзь заблокирован на этот ход.');}
- }
-}
-function aiMove(){
- if(mode!=='ai'||game.turn()!=='b'){busy=false;return;}
- let moves=filteredMoves();if(!moves.length)moves=allMoves();
- if(!moves.length){busy=false;finishGame();return;}
- moves.sort((a,b)=>scoreMove(b)-scoreMove(a));
- const ranked=moves.map(move=>({move,score:scoreMove(move)})).sort((a,b)=>b.score-a.score);const top=ranked.slice(0,Math.min(3,ranked.length)).map(x=>x.move),m=top[Math.floor(Math.random()*top.length)];
- const mover=game.turn(),move=game.move({from:m.from,to:m.to,promotion:'q'});
- log.push({san:move.san,side:mover,from:m.from,to:m.to});lastMove={from:m.from,to:m.to};
- resolveEffectAfterMove(mover,move);
- if(!game.game_over())maybeAiAbility();
- busy=false;saveState();render();
- if(game.game_over()){finishGame();return;}
- say(game.in_check()?'Шах! Твой король под атакой.':'Твой ход.',true);
-}
-function finishGame(){
- busy=false;render();
- if(game.in_checkmate()){
-  const winner=opposite(game.turn());
-  if(mode==='ai'&&winner==='w'&&!awarded){coins+=20;awarded=true;try{localStorage.setItem('jojoCoins',String(coins));}catch(e){}$('coins').textContent=coins;notify('Победа! +20 тренировочных монет.');}
-  say((winner==='w'?'Белые':'Чёрные')+' победили матом.');
- }else say('Ничья. Партия завершена.');
-}
-function activateMode(next){
- mode=next;if(next==='ai')standBySide.b='world';game.reset();log=[];effect=null;used={w:false,b:false};awarded=false;selected=null;legal=[];abilityTarget=null;busy=false;lastMove=null;annotations=[];markStart=null;standOwner='w';setInitialSnapshot();render();say(next==='ai'?'Новая партия против компьютера.':'Началась локальная партия на двоих.',true);
-}
-function resetGame(){activateMode(mode);}
-function undo(){
- if(busy||snapshots.length<2)return;
- let count=1;
- if(mode==='ai'&&game.turn()==='w'&&log.length>=2)count=2;
- while(count--&&snapshots.length>1)snapshots.pop();
- restoreState(snapshots[snapshots.length-1]);
-}
-function renderMoves(){
- movesEl.innerHTML='';
- if(!log.length){const d=document.createElement('div');d.className='empty';d.textContent='Пока нет ходов. Сделай первый ход.';movesEl.append(d);return;}
- let number=0,row;
- for(const entry of log){
-  if(entry.side==='w'||entry.system){row=document.createElement('div');row.className='move-row';const n=document.createElement('span');n.className='move-no';n.textContent=entry.system?'✧':(++number)+'.';const t=document.createElement('span');t.textContent=entry.san;row.append(n,t);movesEl.append(row);}
-  else{if(!row){row=document.createElement('div');row.className='move-row';movesEl.append(row)}const n=document.createElement('span');n.className='move-no';n.textContent='…';const t=document.createElement('span');t.textContent=entry.san;row.append(n,t);row=null;}
- }
- movesEl.scrollTop=movesEl.scrollHeight;
-}
-function renderStandCards(){
- const grid=$('standGrid');grid.innerHTML='';const current=standFor(standOwner);
- for(const stand of STANDS){
-  const b=document.createElement('button');b.className='stand-card'+(stand.id===current.id?' selected':'');b.style.setProperty('--stand-color',stand.color);b.disabled=log.length>0||used[standOwner]||busy||(mode==='ai'&&standOwner==='b');
-  const top=document.createElement('div');top.className='stand-top';const icon=document.createElement('span');icon.className='stand-icon';icon.textContent=stand.icon;const name=document.createElement('span');name.className='stand-name';name.textContent=stand.name;top.append(icon,name);
-  const tag=document.createElement('div');tag.className='stand-tag';tag.textContent=stand.tag;b.append(top,tag);
-  if(used[standOwner]&&stand.id===current.id){const st=document.createElement('span');st.className='stand-state';st.textContent='USED';b.append(st);}
-  b.addEventListener('click',()=>{if(log.length||used[standOwner])return;standBySide[standOwner]=stand.id;setInitialSnapshot();render();say(stand.name+' selected.',true);});
-  grid.append(b);
- }
- $('standOwnerLabel').textContent=mode==='ai'?'ИГРОК БЕЛЫМИ':(standOwner==='w'?'ИГРОК БЕЛЫМИ':'ИГРОК ЧЁРНЫМИ');
- document.querySelectorAll('[data-seat]').forEach(x=>x.classList.toggle('active',x.dataset.seat===standOwner));
-}
-function renderAbility(){
- const side=game.turn(),stand=standFor(side),aiTurn=mode==='ai'&&side==='b',usedNow=used[side];
- $('abilityName').textContent=stand.ability;$('abilityType').textContent=stand.type;
- $('abilityDesc').textContent=stand.desc;
- $('abilityUses').textContent=usedNow?'Заряд израсходован':'Заряд доступен';
- const btn=$('abilityBtn');btn.disabled=busy||game.game_over()||usedNow||aiTurn;
- btn.textContent=usedNow?'ИСПОЛЬЗОВАНО':abilityTarget?'ОТМЕНИТЬ ВЫБОР':'АКТИВИРОВАТЬ';
- if(abilityTarget){btn.textContent='ОТМЕНИТЬ ВЫБОР';btn.disabled=busy;}
- const banner=$('effectBanner');
- if(effect){
-  banner.classList.add('show');
-  const target=effect.targetSide==='w'?'White':'Black';
-  let text='Способность '+effect.ability+' действует для стороны '+(effect.targetSide==='w'?'белых':'чёрных')+'.';
-  if(effect.type==='shield'||effect.type==='longShield')text+=' Защищённая клетка: '+effect.square+'.';
-  if(effect.type==='blockSquare')text+=' Закрытая клетка: '+effect.square+'.';
-  if(effect.type==='blockFile')text+=' Закрытая вертикаль: '+effect.file+'.';
-  if(effect.type==='lockPiece')text+=' Заблокированная фигура на клетке: '+effect.square+'.';
-  if(effect.type==='longShield')text+=' Осталось ходов соперника: '+effect.remaining+'.';
-  banner.textContent=text;
- }else{banner.classList.remove('show');banner.textContent='';}
-}
-function squarePoint(s){const file='abcdefgh'.indexOf(s[0]),rank=Number(s[1]);const col=flipped?7-file:file,row=flipped?rank-1:8-rank;return {x:col*100+50,y:row*100+50};}
-function renderAnnotations(){
- const svg=$('arrows');svg.innerHTML='<defs><marker id="arrowHead" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#e6c46e"/></marker></defs>';
- for(const item of annotations){const a=squarePoint(item[0]),b=squarePoint(item[1]);if(item[0]===item[1]){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',a.x);c.setAttribute('cy',a.y);c.setAttribute('r','34');c.setAttribute('fill','#e6c46e22');c.setAttribute('stroke','#e6c46e');c.setAttribute('stroke-width','5');svg.append(c);}else{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y);l.setAttribute('stroke','#e6c46e');l.setAttribute('stroke-width','9');l.setAttribute('stroke-linecap','round');l.setAttribute('marker-end','url(#arrowHead)');svg.append(l);}}
-}
-function renderBoard(){
- boardEl.innerHTML='';
- const moves=selected?legal:[],foresight=effect&&effect.type==='foresight'&&effect.targetSide===game.turn()?allMoves().map(m=>m.to):[];
- for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-  const rank=flipped?1+r:8-r,fileIndex=flipped?7-c:c,s='abcdefgh'[fileIndex]+rank,p=game.get(s);
-  const el=document.createElement('div');el.className='square '+((rank+fileIndex)%2?'dark':'light');el.dataset.square=s;el.setAttribute('role','gridcell');el.tabIndex=0;
-  if(s===selected)el.classList.add('selected');
-  if(moves.some(m=>m.to===s)){el.classList.add('legal');if(p)el.classList.add('occupied');}
-  if(foresight.includes(s))el.classList.add('foresight');
-  if(lastMove&&(lastMove.from===s||lastMove.to===s))el.classList.add('last');
-  if(p){const span=document.createElement('span');span.className='piece '+p.color;span.textContent=glyph[p.color+p.type];el.append(span);}
-  if((c===0)||(r===7)){const co=document.createElement('span');co.className='coord';co.textContent=c===0?rank:'abcdefgh'[fileIndex];el.append(co);}
-  el.addEventListener('click',()=>onSquare(s));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSquare(s);}});
-  el.addEventListener('dragover',e=>e.preventDefault());el.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer){const from=e.dataTransfer.getData('text/plain');if(from)playMove(from,s);}});
-  if(p&&p.color===game.turn()&&!(mode==='ai'&&p.color==='b')){el.draggable=true;el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',s);selected=s;legal=filteredMoves().filter(m=>m.from===s);});}
-  boardEl.append(el);
- }
- renderAnnotations();
-}
-function render(){
- renderBoard();renderMoves();renderStandCards();renderAbility();
- $('coins').textContent=coins;
- $('blackName').textContent=mode==='ai'?'КОМПЬЮТЕР':'ИГРОК 2';$('whiteName').textContent=mode==='ai'?'ТЫ':'ИГРОК 1';
- $('blackStand').textContent=(mode==='ai'?standFor('b').name:standFor('b').name)+' · '+(used.b?'ИСПОЛЬЗОВАНО':'ГОТОВ');
- $('whiteStand').textContent=standFor('w').name+' · '+(used.w?'ИСПОЛЬЗОВАНО':'ГОТОВ');
- $('blackTurn').textContent=game.turn()==='b'?'ХОД ЧЁРНЫХ':'ОЖИДАНИЕ';$('blackTurn').classList.toggle('active',game.turn()==='b');
- $('whiteTurn').textContent=game.turn()==='w'?'ХОД БЕЛЫХ':'ОЖИДАНИЕ';$('whiteTurn').classList.toggle('active',game.turn()==='w');
- $('boardState').textContent=game.in_check()?'ШАХ — КОРОЛЬ ПОД УГРОЗОЙ':game.game_over()?'ПАРТИЯ ЗАВЕРШЕНА':'КЛАССИЧЕСКИЕ ПРАВИЛА';
- $('aiTab').classList.toggle('active',mode==='ai');$('localTab').classList.toggle('active',mode==='local');
- $('seatSwitch').style.display=mode==='local'?'flex':'none';
- $('undo').disabled=busy||game.game_over()||snapshots.length<2;
- $('abilityBtn').disabled=$('abilityBtn').disabled||busy||game.game_over();
-}
-$('newGame').addEventListener('click',resetGame);$('undo').addEventListener('click',undo);
-$('flip').addEventListener('click',()=>{flipped=!flipped;render();});
-$('clearMarks').addEventListener('click',()=>{annotations=[];markStart=null;renderAnnotations();});
-$('aiTab').addEventListener('click',()=>activateMode('ai'));$('localTab').addEventListener('click',()=>activateMode('local'));
-$('abilityBtn').addEventListener('click',startAbility);
-document.querySelectorAll('[data-seat]').forEach(x=>x.addEventListener('click',()=>{if(mode!=='local'||log.length||used[x.dataset.seat])return;standOwner=x.dataset.seat;setInitialSnapshot();render();}));
-boardEl.addEventListener('contextmenu',e=>{
- e.preventDefault();const cell=e.target.closest('.square');if(!cell)return;const s=cell.dataset.square;
- if(!markStart){markStart=s;annotations.push([s,s]);}
- else{annotations.pop();annotations.push([markStart,s]);markStart=null;}
- renderAnnotations();
-});
-setInitialSnapshot();render();say('Выбери стенд и сделай первый ход.',true);
-})();
-</script>
+<script src="./game.js"></script>
 </body>
 </html>
