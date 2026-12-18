@@ -116,6 +116,7 @@ function skillButton(document, index) {
   move(document, 'a7', 'a6');
   skillButton(document, 1).click();
   move(document, 'b1', 'c3');
+  move(document, 'h2', 'h3'); // Time Stop grants a second consecutive chess move.
   clickSquare(document, 'd8');
   assert(!document.querySelectorAll('.square.legal').length, 'Time Stop should restrict the black queen');
   clickSquare(document, 'a6');
