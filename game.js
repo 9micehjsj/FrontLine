@@ -222,7 +222,7 @@ function playFx(fx,squares,label){
  setTimeout(()=>wrap.remove(),1000);
 }
 function confirmSkill(side,slot,skill,impactSquares){
- markSkillUsed(side,slot);addMoveLog('✦ '+skill.name,side,'skill');playFx(skill.fx,impactSquares||[pawnAnchor(side)],skill.name);
+ markSkillUsed(side,slot);addMoveLog('✦ '+skill.name,side,'skill');playFx(skill.fx,impactSquares||[pawnAnchor(side)],skill.name);if(window.JojoAudio&&window.JojoAudio.shout)window.JojoAudio.shout(standFor(side).id,skill.id);
  saveSnapshot();render();status(skill.name+' активирована. Теперь сделай обычный шахматный ход.','ok');
 }
 function captureBySkill(side,skill,targets){
@@ -342,7 +342,7 @@ function activateSkill(slot){
  }
  aiming={side,slot,skill};selected=null;legal=[];render();status('Выбери подсвеченную клетку для '+skill.name+'.','target');
 }
-function applyBonusMove(side){if((bonusMoves[side]||0)>0&&!game.game_over()){bonusMoves[side]--;const parts=game.fen().split(' ');parts[1]=side;if(!game.load(parts.join(' ')))throw new Error('Unable to apply Time Stop bonus move.');return true;}return false;}
+function applyBonusMove(side){if((bonusMoves[side]||0)>0&&!game.game_over()){const parts=game.fen().split(' ');parts[1]=side;parts[3]='-';const ok=game.load(parts.join(' '));if(!ok){toast('TIME STOP: не удалось продлить ход — попробуй обычный ход.');bonusMoves[side]=0;return false;}bonusMoves[side]--;return true;}return false;}
 function completeMove(from,to){
  if(busy||game.game_over())return;
  const side=game.turn(),allowed=legalMoves();
