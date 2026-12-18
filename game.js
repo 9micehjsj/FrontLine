@@ -227,9 +227,9 @@ function captureBySkill(side,skill,targets){
  confirmSkill(side,activeSlot(skill),skill,valid);return true;
 }
 function activeSlot(skill){return standFor(game.turn()).skills.findIndex(s=>s.id===skill.id);}
-function applyEffectSkill(side,slot,skill,effect){
+function applyEffectSkill(side,slot,skill,effect,impactSquares){
  effectAdd({owner:side,targetSide:other(side),remaining:effect.remaining||1,ability:skill.name,fx:skill.fx,...effect});
- confirmSkill(side,slot,skill,[pawnAnchor(side)].filter(Boolean));return true;
+ confirmSkill(side,slot,skill,(impactSquares&&impactSquares.length?impactSquares:[pawnAnchor(side)]).filter(Boolean));return true;
 }
 function activateTargetedSkill(side,slot,skill,target){
  const anchor=pawnAnchor(side),p=game.get(target),d=dist(anchor,target),enemy=other(side);
@@ -275,16 +275,16 @@ function activateTargetedSkill(side,slot,skill,target){
   confirmSkill(side,slot,skill,[target]);return true;
  }
  if(skill.kind==='protect'){
-  return applyEffectSkill(side,slot,skill,{type:'shield',protectedSquares:[target],remaining:1});
+  return applyEffectSkill(side,slot,skill,{type:'shield',protectedSquares:[target],remaining:1},[target]);
  }
  if(skill.kind==='lockPiece'){
-  return applyEffectSkill(side,slot,skill,{type:'lock',lockedSquares:[target],remaining:1});
+  return applyEffectSkill(side,slot,skill,{type:'lock',lockedSquares:[target],remaining:1},[target]);
  }
  if(skill.kind==='trap'){
-  return applyEffectSkill(side,slot,skill,{type:'trap',blockedSquares:[target],remaining:1});
+  return applyEffectSkill(side,slot,skill,{type:'trap',blockedSquares:[target],remaining:1},[target]);
  }
  if(skill.kind==='blockFile'){
-  return applyEffectSkill(side,slot,skill,{type:'file',blockedFiles:[target[0]],remaining:1});
+  return applyEffectSkill(side,slot,skill,{type:'file',blockedFiles:[target[0]],remaining:1},[target]);
  }
  return false;
 }
@@ -304,7 +304,7 @@ function activateSkill(slot){
   if(skill.kind==='zoneShield'){
    const protectedSquares=zoneFriendly(side,skill.range);
    if(!protectedSquares.length){toast('Рядом с особой пешкой нет своих фигур для защиты.');return;}
-   return applyEffectSkill(side,slot,skill,{type:'shield',protectedSquares,remaining:1});
+   return applyEffectSkill(side,slot,skill,{type:'shield',protectedSquares,remaining:1},protectedSquares);
   }
  }
  aiming={side,slot,skill};selected=null;legal=[];render();status('Выбери подсвеченную клетку для '+skill.name+'.','target');
