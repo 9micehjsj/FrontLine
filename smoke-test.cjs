@@ -14,6 +14,7 @@ function move(document, from, to) {
   clickSquare(document, to);
   const piece = document.querySelector('.square[data-square="' + to + '"] .piece');
   assert(piece, 'piece did not arrive on ' + to + ' after ' + from + '-' + to);
+  assert(piece.classList.contains('piece-arrive'), 'moved piece should animate on arrival: ' + from + '-' + to);
 }
 function standCard(document, name) {
   const cards = [...document.querySelectorAll('.stand-card')];
@@ -76,6 +77,7 @@ function skillButton(document, index) {
   assert(document.querySelectorAll('.skill-card').length === 2, 'two abilities should render');
   assert(document.querySelectorAll('.stand-sigil').length === 1, 'AI mode should show exactly one player Stand Pawn skin');
   assert(document.getElementById('soundToggle').textContent.includes('ЗВУК'), 'sound button should render a readable label');
+  assert(html.includes('@keyframes pieceArrive') && html.includes('@keyframes boardImpact'), 'movement and impact animation keyframes should be present');
 
   document.getElementById('modeLocal').click();
   assert(document.querySelectorAll('.stand-sigil').length === 2, 'local mode should show one Stand Pawn skin per side');
@@ -89,7 +91,6 @@ function skillButton(document, index) {
   clickSquare(document, 'd5');
   assert(!document.querySelector('.square[data-square="d5"] .piece'), 'Star Finger should remove the selected enemy piece');
   assert(document.querySelector('.square[data-square="e4"] .stand-sigil'), 'Stand Pawn skin should follow the moved pawn');
-  assert(document.querySelector('.square[data-square="e4"] .piece-arrive'), 'moved piece should receive an arrival animation');
   assert(bufferSourceCount>0, 'ability sound should generate a noise impact');
   assert(document.querySelectorAll('.skill-btn').length===2, 'two skill buttons should remain after Star Finger');
   assert(document.querySelectorAll('.skill-btn')[0].disabled, 'used Star Finger should be disabled');
@@ -152,7 +153,7 @@ function skillButton(document, index) {
 
   await new Promise(resolve => setTimeout(resolve, 20));
   assert(runtimeErrors.length === 0, 'runtime errors: ' + runtimeErrors.join(' | '));
-  console.log('PASS: board UI, sound toggle and Web Audio synthesis, move and impact animation hooks, 11 Stands, 2-skill deck, Star Finger, Barrage, 2x2 strike, Time Stop, Crazy Diamond revival, King Crimson teleport, Stand Pawn skin tracking and ELO selectors.');
+  console.log('PASS: board UI, sound toggle and Web Audio synthesis, animated piece movement and impact effects, 11 Stands, 2-skill deck, Star Finger, Barrage, 2x2 strike, Time Stop, Crazy Diamond revival, King Crimson teleport, Stand Pawn skin tracking and ELO selectors.');
   window.close();
 })().catch(error => {
   console.error(error.stack || error.message || error);
