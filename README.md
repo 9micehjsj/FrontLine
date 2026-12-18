@@ -49,7 +49,9 @@ A restriction is cancelled if it would leave the affected player with no legal m
 - Legal move highlights, move history, undo and board flip.
 - Right-click arrows and circles.
 - Local coin counter.
-- Stand-specific color effects, target highlighting, impact animations and a unified responsive interface.
+- Stand-specific sound effects synthesized with the Web Audio API, with an on/off control and no external audio assets.
+- Animated piece arrivals, glowing target squares, Stand-specific impact rings, board flashes and subtle screen shakes.
+- Stand-specific color effects, target highlighting and a unified responsive interface.
 - GitHub Actions checks JavaScript syntax and runs browser-DOM smoke tests for the board, key Stand abilities, Stand Pawn skin tracking and ELO selectors.
 
 ## Limitations
