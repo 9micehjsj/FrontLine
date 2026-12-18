@@ -50,7 +50,7 @@ A restriction is cancelled if it would leave the affected player with no legal m
 - Right-click arrows and circles.
 - Local coin counter.
 - Stand-specific color effects, target highlighting, impact animations and a unified responsive interface.
-- GitHub Actions checks JavaScript syntax on pushes and pull requests.
+- GitHub Actions checks JavaScript syntax and runs browser-DOM smoke tests for the board, key Stand abilities, Stand Pawn skin tracking and ELO selectors.
 
 ## Limitations
 
