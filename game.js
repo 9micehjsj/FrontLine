@@ -151,6 +151,7 @@ function skillTargets(skill,side){
    const ln=lineInfo(anchor,s);if(ln&&ln.steps<=skill.range&&(skill.kind!=='pull'||ln.steps>1)&&ln.cells.slice(0,-1).every(q=>!game.get(q)))targets.push(s);
   }else if(skill.kind==='area2'&&d<=skill.range)targets.push(s);
   else if(skill.kind==='area3'&&d<=skill.range)targets.push(s);
+  else if(skill.kind==='sheer'&&p&&p.color===enemy&&p.type!=='k'&&d<=skill.range)targets.push(s);
   else if(skill.kind==='teleport'&&d<=skill.range&&!p&&!(game.get(anchor).type==='p'&&(s[1]==='1'||s[1]==='8')))targets.push(s);
   else if(skill.kind==='dashShield'&&d<=skill.range&&!p&&!(game.get(anchor).type==='p'&&(s[1]==='1'||s[1]==='8')))targets.push(s);
   else if(skill.kind==='revive'&&d<=skill.range&&!p&&capturedPieces[side].length&&capturedPieces[side][capturedPieces[side].length-1].piece.type!=='k')targets.push(s);
@@ -190,7 +191,7 @@ function skillReady(side,skill){
  const targets=skillTargets(skill,side);
  if(skill.kind==='area2')return targets.some(s=>area2(s).some(q=>{const p=game.get(q);return p&&p.color===other(side)&&p.type!=='k';}));
  if(skill.kind==='area3')return targets.some(s=>area3(s).some(q=>{const p=game.get(q);return p&&p.color===other(side)&&p.type!=='k';}));
- if(['strike','line','pull','lockPiece'].includes(skill.kind))return targets.length>0;
+ if(['strike','line','pull','lockPiece','sheer'].includes(skill.kind))return targets.length>0;
  if(['teleport','dashShield','createPawn','blockFile','protect','trap'].includes(skill.kind))return targets.length>0;
  return true;
 }
@@ -213,7 +214,11 @@ function playFx(fx,squares,label){
   hit.style.animationDelay=(i*45)+'ms';layer.append(hit);
   setTimeout(()=>hit.remove(),1050);
  });
- if(label){const t=document.createElement('div');t.className='fx-label';t.textContent=label;layer.append(t);setTimeout(()=>t.remove(),1300);}
+ if(label){const t=document.createElement('div');t.className='fx-label';t.textContent=label.toUpperCase()+'!';layer.append(t);setTimeout(()=>t.remove(),1500);}
+ if(fx==='time'||fx==='heaven'){
+  const clock=document.createElement('div');clock.className='time-clock';clock.innerHTML='<div class="time-clock-face"><span>XII</span><i class="hand hour"></i><i class="hand minute"></i><b>TIME<br>STOP</b></div>';
+  layer.append(clock);setTimeout(()=>clock.remove(),2200);
+ }
  setTimeout(()=>wrap.remove(),1000);
 }
 function confirmSkill(side,slot,skill,impactSquares){
@@ -241,6 +246,10 @@ function activateTargetedSkill(side,slot,skill,target){
  const anchor=pawnAnchor(side),p=game.get(target),d=dist(anchor,target),enemy=other(side);
  if(!isValidTarget(target,skill,side)){toast('Эта клетка не подходит для способности. Подсветка показывает доступные цели.');return false;}
  if(skill.kind==='strike')return captureBySkill(side,skill,[target]);
+ if(skill.kind==='sheer'){
+  const targetPiece=game.get(target);if(!targetPiece||targetPiece.color===side||targetPiece.type==='k')return false;
+  return applyEffectSkill(side,slot,skill,{type:'sheer',targetSquare:target,haSquare:anchor,remaining:99},[anchor,target]);
+ }
  if(skill.kind==='area2'){
   const cells=area2(target);return captureBySkill(side,skill,cells);
  }
@@ -334,6 +343,7 @@ function completeMove(from,to){
  if(!move){toast('Шахматный движок отклонил ход.');return;}
  if(window.JojoAudio)window.JojoAudio.play(move.captured?'capture':game.in_check()?'check':'move');
  if(move.captured){noteCapture({type:move.captured,color:other(side)},capSq);}
+ const hitHunter=effects.find(e=>e.type==='sheer'&&e.owner!==side&&e.haSquare===to);if(hitHunter)detonateSheer(hitHunter,to);
  const triggered=effects.filter(e=>e.type==='trap'&&e.owner!==side&&e.trapSquare===to);
  triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);captureBySkill(e.owner,{id:'trapDetonate',name:'BOMB TRAP',fx:'bomb'},cells);});
  updateProtectedSquares(side,from,to);updateStandPawn(side,from,to);
@@ -345,6 +355,7 @@ function completeMove(from,to){
 }
 function afterMove(){
  if(game.game_over()){finishGame();return;}
+ advanceSheerHeart(game.turn()==='w'?'b':'w');
  if(mode==='ai'&&game.turn()==='b'){busy=true;status('Компьютер выбирает ход…');setTimeout(aiTurn,420);return;}
  status(game.in_check()?'ШАХ! Найди ответ.':'Ход '+sideName(game.turn())+'.','ok');
 }
@@ -401,6 +412,30 @@ function aiTrySkill(){
  }
  return false;
 }
+function advanceSheerHeart(owner){
+ const hunter=effects.find(e=>e.type==='sheer'&&e.owner===owner);
+ if(!hunter)return;
+ const from=hunter.haSquare,target=hunter.targetSquare;
+ if(!from||!target)return;
+ if(from===target){detonateSheer(hunter,target);return;}
+ const a=pos(from),b=pos(target),candidates=[];
+ for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+  if(!dr&&!dc)continue;const q=square(a.r+dr,a.c+dc);if(!q)continue;
+  const piece=game.get(q);
+  if(!piece||piece.color!==owner)candidates.push({q,score:dist(q,target),piece});
+ }
+ candidates.sort((x,y)=>x.score-y.score);
+ const next=candidates[0];
+ if(!next){return;}
+ if(next.q===target||next.piece){detonateSheer(hunter,next.q);return;}
+ hunter.haSquare=next.q;playFx('bomb',[from,next.q],'SHEER HEART ATTACK');render();
+}
+function detonateSheer(hunter,center){
+ const cells=area2(center);
+ captureBySkill(hunter.owner,{id:'sheerDetonate',name:'SHEER HEART ATTACK',fx:'bomb'},cells);
+ effects=effects.filter(e=>e!==hunter);
+ toast('SHEER HEART ATTACK: цель уничтожена!');
+}
 function aiTurn(){
  if(mode!=='ai'||game.turn()!=='b'){busy=false;return;}
  aiTrySkill();
@@ -409,6 +444,7 @@ function aiTurn(){
  const side='b',capSq=captureSquare(m),move=game.move({from:m.from,to:m.to,promotion:'q'});
  if(window.JojoAudio)window.JojoAudio.play(move.captured?'capture':game.in_check()?'check':'move');
  if(move.captured)noteCapture({type:move.captured,color:'w'},capSq);
+ const hitHunter=effects.find(e=>e.type==='sheer'&&e.owner!=='b'&&e.haSquare===m.to);if(hitHunter)detonateSheer(hitHunter,m.to);
  const triggered=effects.filter(e=>e.type==='trap'&&e.owner!=='b'&&e.trapSquare===m.to);
  triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(m.to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);captureBySkill(e.owner,{id:'trapDetonate',name:'BOMB TRAP',fx:'bomb'},cells);});
  updateProtectedSquares(side,m.from,m.to);updateStandPawn(side,m.from,m.to);
@@ -488,6 +524,7 @@ function renderBoard(){
    if(standPawn[p.color]===s&&(mode==='local'||p.color==='w')){const badge=document.createElement('i');badge.className='stand-sigil '+standFor(p.color).id;badge.textContent=standFor(p.color).icon;wrap.append(badge);cell.classList.add('stand-square');}
    cell.append(wrap);
   }
+  effects.filter(e=>e.type==='sheer'&&e.haSquare===s).forEach(()=>{const ha=document.createElement('span');ha.className='sheer-marker';ha.textContent='◉';ha.title='SHEER HEART ATTACK';cell.append(ha);});
   if(c===0||r===7){const co=document.createElement('span');co.className='coord';co.textContent=c===0?rank:files[fileIndex];cell.append(co);}
   cell.addEventListener('click',()=>onSquare(s));cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSquare(s);}});
   cell.addEventListener('dragover',e=>e.preventDefault());cell.addEventListener('drop',e=>{e.preventDefault();const from=e.dataTransfer&&e.dataTransfer.getData('text/plain');if(from)completeMove(from,s);});
