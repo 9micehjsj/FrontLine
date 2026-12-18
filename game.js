@@ -345,7 +345,7 @@ function completeMove(from,to){
  if(move.captured){noteCapture({type:move.captured,color:other(side)},capSq);}
  const hitHunter=effects.find(e=>e.type==='sheer'&&e.owner!==side&&e.haSquare===to);if(hitHunter)detonateSheer(hitHunter,to);
  const triggered=effects.filter(e=>e.type==='trap'&&e.owner!==side&&e.trapSquare===to);
- triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);captureBySkill(e.owner,{id:'trapDetonate',name:'BOMB TRAP',fx:'bomb'},cells);});
+ triggered.forEach(e=>{effects=effects.filter(x=>x!==e);const c=pos(to),cells=[square(c.r,c.c),square(c.r+1,c.c),square(c.r,c.c+1),square(c.r+1,c.c+1)].filter(Boolean);detonateCells(e.owner,cells,'BOMB TRAP');});
  updateProtectedSquares(side,from,to);updateStandPawn(side,from,to);
  if(standPawn[other(side)]===capSq&&move.captured)standPawn[other(side)]=null;
  lastMove={from,to};plyCount++;addMoveLog(move.san,side,'move');
@@ -412,6 +412,11 @@ function aiTrySkill(){
  }
  return false;
 }
+function detonateCells(owner,cells,label){
+ const removed=[];
+ [...new Set(cells)].forEach(sq=>{const p=game.get(sq);if(p&&p.color!==owner&&p.type!=='k'){const piece=game.remove(sq);if(piece){removed.push(sq);noteCapture(piece,sq);}}});
+ if(removed.length){syncEngineAfterBoardEdit();addMoveLog('✦ '+label,owner,'skill');playFx('bomb',removed,label);render();}
+}
 function advanceSheerHeart(owner){
  const hunter=effects.find(e=>e.type==='sheer'&&e.owner===owner);
  if(!hunter)return;
@@ -432,7 +437,7 @@ function advanceSheerHeart(owner){
 }
 function detonateSheer(hunter,center){
  const cells=area2(center);
- captureBySkill(hunter.owner,{id:'sheerDetonate',name:'SHEER HEART ATTACK',fx:'bomb'},cells);
+ detonateCells(hunter.owner,cells,'SHEER HEART ATTACK');
  effects=effects.filter(e=>e!==hunter);
  toast('SHEER HEART ATTACK: цель уничтожена!');
 }
@@ -450,7 +455,7 @@ function aiTurn(){
  updateProtectedSquares(side,m.from,m.to);updateStandPawn(side,m.from,m.to);
  if(standPawn.w===capSq&&move.captured)standPawn.w=null;
  lastMove={from:m.from,to:m.to};plyCount++;addMoveLog(move.san,side,'move');
- expireEffectsAfterMove(side);abilityUsedTurn.w=false;busy=false;saveSnapshot();render();
+ expireEffectsAfterMove(side);abilityUsedTurn.w=false;advanceSheerHeart(side);busy=false;saveSnapshot();render();
  if(game.game_over()){finishGame();return;}
  status(game.in_check()?'ШАХ! Твой король под атакой.':'Твой ход.','ok');
 }
