@@ -422,16 +422,6 @@ function beginMode(next){
  capturedPieces={w:[],b:[]};log=[];lastMove=null;plyCount=0;awarded=false;ratingApplied=false;annotations=[];markStart=null;standOwner='w';snapshots=[];
  saveSnapshot();render();status(next==='ai'?'Выбери стенд и начинай партию с компьютером.':'Выбери стенд для белых и чёрных.','ok');
 }
-function undo(){
- if(busy||snapshots.length<2)return;
- const target=Math.max(0,plyCount-(mode==='ai'?2:1));
- do{
-  snapshots.pop();
-  if(!snapshots.length)break;
-  const s=snapshots[snapshots.length-1];
-  restoreSnapshot(s);
- }while(snapshots.length>1&&s plyCount>target);
-}
 function onSquare(s){
  if(busy||game.game_over()||isAIMove())return;
  if(aiming){activateTargetedSkill(aiming.side,aiming.slot,aiming.skill,s);return;}
