@@ -518,7 +518,7 @@ function beginMode(next){
  mode=next;game.reset();busy=false;selected=null;legal=[];aiming=null;flipped=false;
  standBySide={w:previousStands.w||'star',b:next==='ai'?'world':(previousStands.b||'world')};standPawn={w:'e2',b:'e7'};
  used={w:{},b:{}};cooldowns={w:{},b:{}};abilityUsedTurn={w:false,b:false};bonusMoves={w:0,b:0};effects=[];heavenCharge={w:0,b:0};ultimateWinner=null;
- capturedPieces={w:[],b:[]};log=[];lastMove=null;plyCount=0;awarded=false;ratingApplied=false;annotations=[];markStart=null;standOwner='w';snapshots=[];
+ capturedPieces={w:[],b:[]};reviveChoice={w:null,b:null};log=[];lastMove=null;plyCount=0;awarded=false;ratingApplied=false;annotations=[];markStart=null;standOwner='w';snapshots=[];
  saveSnapshot();render();status(next==='ai'?'Выбери стенд и начинай партию с компьютером.':'Выбери стенд для белых и чёрных.','ok');
 }
 function onSquare(s){
