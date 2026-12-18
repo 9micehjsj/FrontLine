@@ -64,6 +64,29 @@ const sounds={
  chariot(){tone(1480,.13,'sawtooth',.04,450);setTimeout(()=>tone(950,.1,'triangle',.045,1750),65);},
  zip(){tone(280,.23,'sawtooth',.045,980);setTimeout(()=>tone(1050,.1,'sine',.04,540),95);}
 };
+const shouts={
+ star:{starFinger:'STAR FINGER!',oraBarrage:'ORA ORA ORA ORA!'},
+ stw:{starFinger2:'STAR FINGER!',timeStop:'THE WORLD! TIME STOP!'},
+ world:{timeSkip:'MUDA! TIME SKIP!',worldTime:'THE WORLD!'},
+ twoh:{heavenStop:'THE WORLD OVER HEAVEN! ZA WARUDO!',heavenRestore:'REALITY REWRITE!'},
+ crazy:{restoration:'DORARARA! RESTORE!',crazyPulse:'DORARARA!'},
+ killer:{bombTag:'KILLER QUEEN! BOMBA!',sheerHeart:'SHEER HEART ATTACK!'},
+ crimson:{epitaph:'KING CRIMSON! EPI TAPH!',timeErase:'KING CRIMSON!'},
+ emerald:{emeraldSplash:'EMERALD SPLASH!',emeraldBarrier:'EMERALD BARRIER!'},
+ gold:{lifeGiver:'GOLD EXPERIENCE!',goldenGuard:'GOLDEN GUARD!'},
+ chariot:{rapier:'SILVER CHARIOT!',armor:'SILVER CHARIOT!'},
+ zip:{zipperPull:'STICKY FINGERS! ZIP!',zipperSeal:'STICKY FINGERS!'}
+};
+function shout(stand,skill){
+ if(!enabled||!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
+ const phrase=(shouts[stand]&&shouts[stand][skill])||String(skill||'STAND ABILITY').replace(/([A-Z])/g,' $1').toUpperCase()+'!';
+ try{
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(phrase);
+  utterance.lang='en-US';utterance.rate=.82;utterance.pitch=stand==='star'||stand==='stw'?1.25:stand==='twoh'?.72:.92;utterance.volume=.95;
+  window.speechSynthesis.speak(utterance);
+ }catch(e){}
+}
 function play(name){
  if(!enabled)return;
  getContext();
@@ -80,5 +103,5 @@ function toggle(){
 }
 if(button)button.addEventListener('click',toggle);
 setButton();
-window.JojoAudio={play,toggle,get enabled(){return enabled;},setEnabled(value){enabled=!!value;try{localStorage.setItem('jojoSound',enabled?'on':'off');}catch(e){}const ctx=getContext();if(master)master.gain.setTargetAtTime(enabled?.22:0,ctx.currentTime,.025);setButton();}};
+window.JojoAudio={play,shout,toggle,get enabled(){return enabled;},setEnabled(value){enabled=!!value;try{localStorage.setItem('jojoSound',enabled?'on':'off');}catch(e){}const ctx=getContext();if(master)master.gain.setTargetAtTime(enabled?.22:0,ctx.currentTime,.025);setButton();}};
 })();
