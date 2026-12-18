@@ -447,7 +447,7 @@ function renderBoard(){
   if(p){
    const wrap=document.createElement('span');wrap.className='piece-wrap';
    const span=document.createElement('span');span.className='piece '+p.color;span.textContent=glyph[p.color+p.type];wrap.append(span);
-   if(standPawn[p.color]===s){const badge=document.createElement('i');badge.className='stand-sigil '+standFor(p.color).id;badge.textContent=standFor(p.color).icon;wrap.append(badge);cell.classList.add('stand-square');}
+   if(standPawn[p.color]===s&&(mode==='local'||p.color==='w')){const badge=document.createElement('i');badge.className='stand-sigil '+standFor(p.color).id;badge.textContent=standFor(p.color).icon;wrap.append(badge);cell.classList.add('stand-square');}
    cell.append(wrap);
   }
   if(c===0||r===7){const co=document.createElement('span');co.className='coord';co.textContent=c===0?rank:files[fileIndex];cell.append(co);}
@@ -540,7 +540,6 @@ $('newGame').addEventListener('click',startNewGame);
 $('undo').addEventListener('click',undoAction);
 $('flip').addEventListener('click',()=>{flipped=!flipped;render();});
 $('clearMarks').addEventListener('click',()=>{annotations=[];markStart=null;renderAnnotations();});
-$('skillList').addEventListener('click',e=>{const b=e.target.closest('[data-skill]');if(b)activateSkill(Number(b.dataset.skill));});
 $('skillList').addEventListener('click',e=>{const b=e.target.closest('.skill-btn');if(b){const cards=[...$('skillList').querySelectorAll('.skill-card')];const slot=cards.indexOf(b.closest('.skill-card'));if(slot>=0)activateSkill(slot);}});
 $('playerElo').addEventListener('change',e=>{playerElo=Number(e.target.value);persist('jojoPlayerElo',playerElo);renderElo();status('Твой стартовый ELO установлен: '+playerElo+'.','ok');});
 $('aiElo').addEventListener('change',e=>{aiElo=Number(e.target.value);persist('jojoAiElo',aiElo);renderElo();status('Выбран уровень компьютера: '+aiElo+' ELO.','ok');});
