@@ -549,6 +549,17 @@
     .app-shell { flex-direction: column; align-items: center; padding: 10px; }
     .sidebar { width: min(94vw, 620px); max-height: none; }
   }
+
+/* === THE WORLD (TIME STOP) & FROZEN SHARDS === */
+.timestop-hud{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:185;display:none;flex-direction:column;gap:5px;background:linear-gradient(145deg,rgba(32,20,56,.96),rgba(14,10,24,.96));border:2px solid #b197fc;border-radius:10px;padding:8px 18px;min-width:min(88vw,330px);box-shadow:0 8px 28px rgba(0,0,0,.7),0 0 24px rgba(132,94,247,.8);pointer-events:none}
+.timestop-hud.active{display:flex}.ts-hud-top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:14px;letter-spacing:.6px}.ts-hud-time{color:var(--gold);font-variant-numeric:tabular-nums;font-size:17px}.ts-hud-moves{color:#d0bfff}.ts-bar-track{width:100%;height:6px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}.ts-bar-fill{height:100%;width:100%;background:linear-gradient(90deg,#ff2e93,#ffd43b);transition:width .05s linear}
+.board-stage.timestop-front{z-index:146}.king-flyer.purple-aura{filter:drop-shadow(0 0 18px #b197fc) drop-shadow(0 0 28px #ffd43b)}
+.ability-card.world-card{background:linear-gradient(145deg,#231e38,#1a1628);border-color:#5f3dc4}.world-card .ability-name{color:#d0bfff}.world-card .ability-badge{background:rgba(132,94,247,.22);color:#d0bfff;border-color:rgba(177,151,252,.45)}
+.btn-the-world{width:100%;border:0;border-radius:7px;padding:10px 12px;font-weight:900;font-size:14px;letter-spacing:.7px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#9775fa 0%,#7048e8 55%,#5f3dc4 100%);box-shadow:0 3px 0 #3b208c,0 0 16px rgba(132,94,247,.4);display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .1s,filter .15s}
+.btn-the-world:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}.btn-the-world:disabled{background:#3d3942;color:#8a868f;box-shadow:none;cursor:not-allowed}
+.world-stats{font-size:11px;color:#cfc6ea;display:flex;flex-direction:column;gap:4px}.world-prog-track{width:100%;height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}.world-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#845ef7,#ffd43b);transition:width .25s}.pts-legend{font-size:10.5px;color:#9c92ba;display:flex;justify-content:space-between}
+.frozen-shards-layer{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}.frozen-shatter-wrap{position:absolute;width:12.5%;height:12.5%;pointer-events:none}.shatter-shard{position:absolute;inset:4%;transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .25s ease;filter:drop-shadow(0 0 6px rgba(177,151,252,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.65))}.shatter-shard img,.shatter-shard svg{width:100%;height:100%;object-fit:contain}.move-cell.world-move{color:#d0bfff;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -561,6 +572,7 @@
   <button class="nav-btn" id="rail-sound-btn" title="Звук" onclick="toggleSound()">🔊</button>
 </nav>
 
+<div class="timestop-hud" id="timestop-hud"><div class="ts-hud-top"><span class="ts-hud-time">⏱ THE WORLD: <span id="ts-sec">10.0</span>s</span><span class="ts-hud-moves">ХОДЫ: <span id="ts-moves">3</span></span></div><div class="ts-bar-track"><div class="ts-bar-fill" id="ts-bar-fill"></div></div></div>
 <main class="app-shell">
   <section class="board-column">
     <div class="player-bar">
@@ -582,6 +594,7 @@
       <div class="camera-rig" id="camera-rig">
         <div class="board-wrapper" id="board-wrapper">
           <div class="board" id="board"></div>
+          <div class="frozen-shards-layer" id="frozen-shards-layer"></div>
           <canvas id="cracks-canvas"></canvas>
 
           <div class="target-2x2" id="target-2x2">
@@ -642,6 +655,11 @@
       <span style="font-size:12px;color:var(--text-muted);" id="turn-label">Ход белых</span>
     </div>
 
+    <div class="ability-card world-card" style="margin:12px 12px 0;">
+      <div class="ability-top"><span class="ability-name">⏱ THE WORLD (ОСТАНОВКА ВРЕМЕНИ)</span><span class="ability-badge" id="world-badge">0 / 14</span></div>
+      <button class="btn-the-world" id="btn-the-world" onclick="activateTheWorld()"><span>🌌</span><span id="btn-tw-text">THE WORLD (T)</span></button>
+      <div class="world-stats"><div class="world-prog-track"><div class="world-prog-fill" id="world-prog-fill"></div></div><div id="world-calc-text">Ходов до разблокировки: 0/14 • Баллы: 0</div><div class="pts-legend"><span>♟=1</span><span>♞=2</span><span>♝=3</span><span>♜=4</span><span>♛=6</span></div></div>
+    </div>
     <div class="ability-card">
       <div class="ability-top">
         <span class="ability-name">⚡ УЛЬТА КОРОЛЯ: ROAD ROLLER</span>
@@ -959,6 +977,26 @@ class SoundEngine {
     const ng = ctx.createGain(); ng.gain.setValueAtTime(0.75, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 1.18);
     n.connect(lp).connect(ng).connect(ctx.destination); n.start(t); n.stop(t + 1.2);
   }
+  playTheWorldCry() {
+    const ctx=this.ensure(); if(!ctx)return; this.playZaWarudo(); const t=ctx.currentTime,dist=this.dist(50);
+    [{s:.04,d:.16,f0:210,f1:245,fm:750},{s:.22,d:.68,f0:265,f1:165,fm:1150}].forEach(sg=>{
+      const o1=ctx.createOscillator(),o2=ctx.createOscillator();o1.type='sawtooth';o2.type='sawtooth';
+      o1.frequency.setValueAtTime(sg.f0,t+sg.s);o1.frequency.linearRampToValueAtTime(sg.f1,t+sg.s+sg.d);
+      o2.frequency.setValueAtTime(sg.f0*1.014,t+sg.s);o2.frequency.linearRampToValueAtTime(sg.f1*1.014,t+sg.s+sg.d);
+      const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=2.6;f.frequency.setValueAtTime(sg.fm,t+sg.s);
+      const g=ctx.createGain();g.gain.setValueAtTime(.001,t+sg.s);g.gain.linearRampToValueAtTime(.24,t+sg.s+.05);g.gain.exponentialRampToValueAtTime(.001,t+sg.s+sg.d);
+      o1.connect(f);o2.connect(f);f.connect(dist).connect(g).connect(ctx.destination);o1.start(t+sg.s);o1.stop(t+sg.s+sg.d+.02);o2.start(t+sg.s);o2.stop(t+sg.s+sg.d+.02);
+    });
+  }
+  playFrozenHit() {
+    const ctx=this.ensure();if(!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.17);
+    [1680,2340,3120].forEach((fr,i)=>{const c=ctx.createOscillator(),cg=ctx.createGain();c.type='sine';c.frequency.setValueAtTime(fr,t+i*.02);cg.gain.setValueAtTime(.08,t+i*.02);cg.gain.exponentialRampToValueAtTime(.001,t+i*.02+.14);c.connect(cg).connect(ctx.destination);c.start(t+i*.02);c.stop(t+i*.02+.16);});
+  }
+  playFrozenTick() { const ctx=this.ensure();if(!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type='square';o.frequency.setValueAtTime(980,t);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.035);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.04); }
+  playFrozenShatterRelease() {
+    const ctx=this.ensure();if(!ctx)return;this.playFinalExplosion();const t=ctx.currentTime;
+    [1200,1850,2600,3400].forEach((fr,i)=>{const c=ctx.createOscillator(),cg=ctx.createGain();c.type='triangle';c.frequency.setValueAtTime(fr,t+i*.03);c.frequency.exponentialRampToValueAtTime(fr*.55,t+i*.03+.28);cg.gain.setValueAtTime(.09,t+i*.03);cg.gain.exponentialRampToValueAtTime(.001,t+i*.03+.3);c.connect(cg).connect(ctx.destination);c.start(t+i*.03);c.stop(t+i*.03+.32);});
+  }
   playTimeResume() {
     const ctx = this.ensure(); if (!ctx) return;
     const t = ctx.currentTime;
@@ -972,6 +1010,397 @@ class SoundEngine {
   }
 }
 const sfx = new SoundEngine();
+
+/* =========================================================
+   THE WORLD: БАЛЛЫ, АНИМАЦИЯ ПОДЛЁТА, ОСКОЛКИ И РАЗРУШЕНИЕ
+   ========================================================= */
+const WORLD_REQ_MOVES = 14;
+const WORLD_PIECE_POINTS = { p: 1, n: 2, b: 3, r: 4, q: 6, k: 10 };
+
+let playerMovesCount = { w: 0, b: 0 };
+let theWorldUsed = { w: false, b: false };
+let timeStopState = {
+  active: false,
+  owner: null,
+  movesLeft: 0,
+  totalMs: 10000,
+  endTime: 0,
+  intervalId: null,
+  lastTickSec: -1,
+  frozenCaptures: [] // { r, c, piece, owner, wrapEl }
+};
+
+// Расчёт секунд (до 10) и ходов (до 3) на основе баллов съеденных фигур и проделанных ходов
+function calcTheWorldReward(color) {
+  const unlimited = document.getElementById('chk-unlimited').checked;
+  if (unlimited) {
+    return { ready: true, movesDone: playerMovesCount[color], points: 10, seconds: 10, moves: 3 };
+  }
+  const movesDone = playerMovesCount[color];
+  const capPoints = capturedBy[color].reduce((sum, type) => sum + (WORLD_PIECE_POINTS[type] || 1), 0);
+  const extraMovePoints = Math.floor(Math.max(0, movesDone - WORLD_REQ_MOVES) / 4);
+  const totalPoints = capPoints + extraMovePoints;
+
+  // Пример: королева (6 баллов) + базовые 4с = 10 секунд и 3 хода; минимум 4с / 1 ход
+  const seconds = Math.min(10, Math.max(4, (totalPoints > 0 ? totalPoints + 4 : 4)));
+  const moves = totalPoints >= 6 ? 3 : (totalPoints >= 2 ? 2 : 1);
+  // Если нужно жестко 10 сек и 3 хода всегда после 14 ходов — замените на: seconds = 10; moves = 3;
+
+  return {
+    ready: movesDone >= WORLD_REQ_MOVES && !theWorldUsed[color],
+    movesDone,
+    points: totalPoints,
+    seconds,
+    moves
+  };
+}
+
+function renderTheWorldUI() {
+  const color = state.turn;
+  const unlimited = document.getElementById('chk-unlimited').checked;
+  const reward = calcTheWorldReward(color);
+  const pct = unlimited ? 100 : Math.min(100, Math.round((reward.movesDone / WORLD_REQ_MOVES) * 100));
+
+  document.getElementById('world-prog-fill').style.width = pct + '%';
+  const badge = document.getElementById('world-badge');
+  const btn = document.getElementById('btn-the-world');
+  const txt = document.getElementById('btn-tw-text');
+  const calcEl = document.getElementById('world-calc-text');
+
+  if (timeStopState.active) {
+    badge.textContent = 'АКТИВНО!';
+    btn.disabled = true;
+    txt.textContent = 'ВРЕМЯ ОСТАНОВЛЕНО...';
+    calcEl.textContent = `Осталось ходов: ${timeStopState.movesLeft}`;
+    return;
+  }
+
+  if (unlimited) {
+    badge.textContent = 'БЕЗЛИМИТ ∞';
+    badge.className = 'ability-badge';
+    calcEl.textContent = 'Готово сразу: 10 сек • 3 хода';
+  } else if (theWorldUsed[color]) {
+    badge.textContent = 'ИСПОЛЬЗОВАНО';
+    badge.className = 'ability-badge used';
+    calcEl.textContent = 'Способность уже использована в этой партии';
+  } else {
+    badge.textContent = `${Math.min(reward.movesDone, WORLD_REQ_MOVES)} / ${WORLD_REQ_MOVES}`;
+    badge.className = 'ability-badge';
+    calcEl.textContent = `Баллы: ${reward.points} → ${reward.seconds} сек • ${reward.moves} ход(а)`;
+  }
+
+  const canPress = !gameOver && !cutsceneActive && !timeStopState.active &&
+    (mode === 'pvp' || color === 'w') && reward.ready && Boolean(findKing(state.board, color));
+  btn.disabled = !canPress;
+  txt.textContent = reward.ready ? `THE WORLD (${reward.seconds}с / ${reward.moves}х) [T]` : `НУЖНО ЕЩЁ ${Math.max(0, WORLD_REQ_MOVES - reward.movesDone)} ХОД.`;
+}
+
+// Анимация активации THE WORLD (подлёт короля, зум камеры, эффекты, падение назад)
+async function activateTheWorld() {
+  if (gameOver || cutsceneActive || timeStopState.active) return;
+  if (mode === 'bot' && state.turn !== 'w') return;
+
+  const activeColor = state.turn;
+  const reward = calcTheWorldReward(activeColor);
+  if (!reward.ready) return;
+
+  const kingPos = findKing(state.board, activeColor);
+  if (!kingPos) return;
+
+  if (targetingMode !== 'idle') cancelTargeting();
+  if (!document.getElementById('chk-unlimited').checked) theWorldUsed[activeColor] = true;
+
+  cutsceneActive = true;
+  renderAbilityUI();
+  renderTheWorldUI();
+  resizeCanvases();
+  startVfxLoop();
+
+  const boardStage = document.getElementById('board-stage');
+  const stageRect = boardStage.getBoundingClientRect();
+  const cameraRig = document.getElementById('camera-rig');
+  const kingFlyer = document.getElementById('king-flyer');
+  const timeBackdrop = document.getElementById('time-stop-backdrop');
+  const clockGears = document.getElementById('clock-gears');
+  const barTop = document.getElementById('cinema-bar-top');
+  const barBot = document.getElementById('cinema-bar-bottom');
+  let boardKingEl = null;
+
+  try {
+    boardStage.classList.add('timestop-front');
+    document.getElementById('cutscene-dimmer').classList.add('active');
+
+    const sqSize = boardEl.clientWidth / 8;
+    const { vr, vc } = boardToVisual(kingPos.r, kingPos.c);
+    const kx = (vc + 0.5) * sqSize, ky = (vr + 0.5) * sqSize;
+
+    boardKingEl = boardEl.querySelector(`.square[data-r="${kingPos.r}"][data-c="${kingPos.c}"] .piece`);
+    if (boardKingEl) boardKingEl.style.opacity = '0';
+
+    kingFlyer.className = 'king-flyer purple-aura';
+    kingFlyer.innerHTML = pieceHTML(activeColor, 'k');
+    kingFlyer.style.width = sqSize * 0.94 + 'px';
+    kingFlyer.style.height = sqSize * 0.94 + 'px';
+    kingFlyer.style.left = kx + 'px';
+    kingFlyer.style.top = ky + 'px';
+    kingFlyer.style.opacity = '1';
+    kingFlyer.style.transition = 'none';
+    kingFlyer.style.transform = 'translate(-50%, -50%) scale(1)';
+    kingFlyer.style.display = 'block';
+
+    // 1. Динамическое приближение камеры на Короля + кино-полосы
+    barTop.classList.add('active');
+    barBot.classList.add('active');
+    cameraRig.style.transition = 'transform 0.36s cubic-bezier(0.16, 1, 0.3, 1)';
+    cameraRig.style.transform = computeViewportCamera(stageRect, sqSize, kx, ky, 1.68, -2.8, 0, 0);
+
+    // 2. Король немного подлетает и кричит THE WORLD!
+    sfx.playTheWorldCry();
+    speedLinesActive = true;
+    speedLinesIntensity = 0.95;
+
+    await wait(60);
+    kingFlyer.style.transition = 'top 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s ease-out';
+    kingFlyer.style.top = (ky - sqSize * 0.45) + 'px';
+    kingFlyer.style.transform = 'translate(-50%, -50%) scale(1.2) rotate(-4deg)';
+
+    // Волна остановки времени и инверсия цветов
+    timeBackdrop.classList.add('invert-pulse');
+    const sw = window.innerWidth, sh = window.innerHeight;
+    spawnScreenRing(sw / 2, sh / 2, Math.max(sw, sh) * 0.95, '#b197fc');
+    setTimeout(() => spawnScreenRing(sw / 2, sh / 2, Math.max(sw, sh) * 0.78, '#ffd43b'), 90);
+    spawnShockwave(kx, ky, sqSize * 2.8, '#b197fc', 8);
+    spawnSparksAndDebris(kx, ky, 26, 1.15);
+
+    showBanner('banner-zawarudo', true, 1.08);
+    spawnKanji('ザ・ワールド!!', 22, 26, 48, false, 1.7);
+    spawnKanji('ゴゴゴゴ', 80, 32, 46, true, 1.7);
+    spawnKanji('時よ止まれ!', 20, 72, 40, false, 1.6);
+    spawnKanji('ゴゴゴゴ', 82, 74, 46, false, 1.7);
+
+    // Микро-тряска от крика
+    for (let s = 0; s < 4; s++) {
+      cameraRig.style.transition = 'transform 0.05s linear';
+      cameraRig.style.transform = computeViewportCamera(stageRect, sqSize, kx, ky, 1.74, -2.8 + (s % 2 ? 1.2 : -1.2), (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 10);
+      await wait(65);
+    }
+
+    timeBackdrop.classList.remove('invert-pulse');
+    timeBackdrop.classList.add('active');
+    clockGears.classList.add('active');
+    document.getElementById('top-clock').classList.add('frozen');
+    document.getElementById('bottom-clock').classList.add('frozen');
+    await wait(520);
+
+    // 3. Король падает обратно на свою клетку
+    kingFlyer.style.transition = 'top 0.18s cubic-bezier(0.6, 0, 1, 0.7), transform 0.18s ease-in';
+    kingFlyer.style.top = ky + 'px';
+    kingFlyer.style.transform = 'translate(-50%, -50%) scale(1.08, 0.88)';
+    await wait(190);
+
+    spawnSmokeBurst(kx, ky, 12, sqSize * 0.8, 0.8, 'warm');
+    spawnShockwave(kx, ky, sqSize * 1.5, '#ffd43b', 4);
+    kingFlyer.style.display = 'none';
+    kingFlyer.className = 'king-flyer';
+    if (boardKingEl) boardKingEl.style.opacity = '1';
+
+    // Возврат камеры на доску для серии ходов в остановленном времени
+    speedLinesActive = false;
+    showBanner('banner-zawarudo', false);
+    barTop.classList.remove('active');
+    barBot.classList.remove('active');
+    document.getElementById('cutscene-dimmer').classList.remove('active');
+    boardStage.classList.remove('timestop-front');
+
+    cameraRig.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+    cameraRig.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
+    await wait(420);
+
+    // Запускаем режим остановленного времени
+    startTimeStopPhase(activeColor, reward.seconds, reward.moves);
+  } catch (err) {
+    console.error('Ошибка THE WORLD:', err);
+    if (boardKingEl) boardKingEl.style.opacity = '1';
+    cleanupCutscene();
+  } finally {
+    cutsceneActive = false;
+    renderAbilityUI();
+    renderTheWorldUI();
+  }
+}
+
+function startTimeStopPhase(owner, seconds, moves) {
+  timeStopState.active = true;
+  timeStopState.owner = owner;
+  timeStopState.movesLeft = moves;
+  timeStopState.totalMs = seconds * 1000;
+  timeStopState.endTime = performance.now() + timeStopState.totalMs;
+  timeStopState.lastTickSec = Math.ceil(seconds);
+  timeStopState.frozenCaptures = [];
+
+  document.getElementById('timestop-hud').classList.add('active');
+  document.getElementById('ts-moves').textContent = moves;
+  setStatus(`ВРЕМЯ ОСТАНОВЛЕНО! Сделайте до ${moves} ход(ов) за ${seconds} сек!`, 'targeting');
+
+  // Записываем активацию в список ходов
+  const label = `⏱THE WORLD(${seconds}с)`;
+  if (owner === 'w') moveHistory.push({ white: label, worldMove: true });
+  else if (!moveHistory.length) moveHistory.push({ white: '...', black: label, worldMoveB: true });
+  else { moveHistory[moveHistory.length - 1].black = label; moveHistory[moveHistory.length - 1].worldMoveB = true; }
+  renderMoveList();
+
+  clearInterval(timeStopState.intervalId);
+  timeStopState.intervalId = setInterval(() => {
+    if (!timeStopState.active || gameOver) return;
+    const remMs = Math.max(0, timeStopState.endTime - performance.now());
+    const remSec = remMs / 1000;
+    document.getElementById('ts-sec').textContent = remSec.toFixed(1);
+    document.getElementById('ts-bar-fill').style.width = ((remMs / timeStopState.totalMs) * 100).toFixed(1) + '%';
+
+    const wholeSec = Math.ceil(remSec);
+    if (wholeSec < timeStopState.lastTickSec && wholeSec > 0) {
+      timeStopState.lastTickSec = wholeSec;
+      sfx.playFrozenTick();
+    }
+    if (remMs <= 0) {
+      endTheWorldTimeStop();
+    }
+  }, 50);
+}
+
+// Создаём фигуру, расколотую на 6 кусочков и зависшую в воздухе вокруг вставшего на неё Короля
+function spawnFrozenShatterOnSquare(r, c, capturedPiece) {
+  const layer = document.getElementById('frozen-shards-layer');
+  const { vr, vc } = boardToVisual(r, c);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'frozen-shatter-wrap';
+  wrap.style.left = (vc * 12.5) + '%';
+  wrap.style.top = (vr * 12.5) + '%';
+
+  const shardSpecs = [
+    { poly: 'polygon(0% 0%, 54% 0%, 44% 40%, 0% 45%)', dx: -18, dy: -20, rot: -16 },
+    { poly: 'polygon(54% 0%, 100% 0%, 100% 46%, 44% 40%)', dx: 20, dy: -16, rot: 18 },
+    { poly: 'polygon(0% 45%, 44% 40%, 34% 76%, 0% 72%)', dx: -22, dy: 4, rot: -12 },
+    { poly: 'polygon(44% 40%, 100% 46%, 100% 74%, 62% 78%)', dx: 22, dy: 6, rot: 14 },
+    { poly: 'polygon(0% 72%, 34% 76%, 48% 100%, 0% 100%)', dx: -14, dy: 18, rot: -9 },
+    { poly: 'polygon(34% 76%, 100% 74%, 100% 100%, 48% 100%)', dx: 15, dy: 19, rot: 11 }
+  ];
+
+  const html = pieceHTML(capturedPiece.color, capturedPiece.type);
+  const shardEls = shardSpecs.map(sp => {
+    const sh = document.createElement('div');
+    sh.className = 'shatter-shard';
+    sh.style.clipPath = sp.poly;
+    sh.innerHTML = html;
+    sh.style.transform = 'translate(0px, 0px) rotate(0deg) scale(1)';
+    wrap.appendChild(sh);
+    return { el: sh, sp };
+  });
+
+  layer.appendChild(wrap);
+
+  // Резко раздвигаем кусочки и ЗАМОРАЖИВАЕМ их в воздухе
+  requestAnimationFrame(() => {
+    shardEls.forEach(({ el, sp }) => {
+      el.style.transform = `translate(${sp.dx}px, ${sp.dy}px) rotate(${sp.rot}deg) scale(0.92)`;
+    });
+  });
+
+  const sqSize = boardEl.clientWidth / 8;
+  const cx = (vc + 0.5) * sqSize, cy = (vr + 0.5) * sqSize;
+  startVfxLoop();
+  spawnShockwave(cx, cy, sqSize * 1.15, '#b197fc', 4);
+  spawnSparksAndDebris(cx, cy, 10, 0.45);
+  spawnKanji('バキィ!', Math.min(84, Math.max(16, (vc + 0.5) * 8 + 18)), Math.min(80, Math.max(18, (vr + 0.5) * 8 + 14)), 34, false, 0.9);
+
+  timeStopState.frozenCaptures.push({ r, c, piece: capturedPiece, owner: timeStopState.owner, wrap, shardEls });
+}
+
+function repositionFrozenShards() {
+  for (const fc of timeStopState.frozenCaptures) {
+    const { vr, vc } = boardToVisual(fc.r, fc.c);
+    fc.wrap.style.left = (vc * 12.5) + '%';
+    fc.wrap.style.top = (vr * 12.5) + '%';
+  }
+}
+
+// Завершение остановки времени: осколки окончательно разлетаются и фигуры умирают
+async function endTheWorldTimeStop() {
+  if (!timeStopState.active) return;
+  clearInterval(timeStopState.intervalId);
+  timeStopState.active = false;
+
+  // Сбрасываем незавершённое перетаскивание, если таймер истёк на полпути
+  if (dragInfo) {
+    if (dragInfo.ghost) dragInfo.ghost.remove();
+    if (dragInfo.sqEl) dragInfo.sqEl.classList.remove('dragging-source');
+    dragInfo = null;
+  }
+  if (pendingPromo) {
+    document.getElementById('promo-modal').classList.remove('open');
+    pendingPromo = null;
+  }
+
+  document.getElementById('timestop-hud').classList.remove('active');
+  document.getElementById('time-stop-backdrop').classList.remove('active', 'invert-pulse');
+  document.getElementById('clock-gears').classList.remove('active');
+  document.getElementById('top-clock').classList.remove('frozen');
+  document.getElementById('bottom-clock').classList.remove('frozen');
+
+  const sw = window.innerWidth, sh = window.innerHeight;
+  spawnScreenRing(sw / 2, sh / 2, Math.max(sw, sh) * 0.9, '#ffd43b');
+  sfx.playTimeResume();
+
+  const captures = [...timeStopState.frozenCaptures];
+  timeStopState.frozenCaptures = [];
+
+  if (captures.length > 0) {
+    sfx.playFrozenShatterRelease();
+    startVfxLoop();
+    const sqSize = boardEl.clientWidth / 8;
+
+    captures.forEach(fc => {
+      capturedBy[fc.owner].push(fc.piece.type);
+      const { vr, vc } = boardToVisual(fc.r, fc.c);
+      const cx = (vc + 0.5) * sqSize, cy = (vr + 0.5) * sqSize;
+
+      // Осколки окончательно разлетаются в стороны и исчезают
+      fc.shardEls.forEach(({ el, sp }) => {
+        el.style.transition = 'transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.34s ease';
+        el.style.transform = `translate(${sp.dx * 3.8}px, ${sp.dy * 3.8}px) rotate(${sp.rot * 3.5}deg) scale(0.18)`;
+        el.style.opacity = '0';
+      });
+
+      spawnShockwave(cx, cy, sqSize * 1.9, '#ffd43b', 6);
+      spawnSmokeBurst(cx, cy, 18, sqSize * 1.1, 1.15, 'mega');
+      spawnSparksAndDebris(cx, cy, 24, 1.35);
+      spawnKanji('バァァン!!', 22 + Math.random() * 56, 26 + Math.random() * 44, 46, true, 1.2);
+    });
+
+    await wait(380);
+    captures.forEach(fc => fc.wrap.remove());
+  }
+
+  // Передаём ход сопернику и проверяем мат / пат / победу
+  const owner = timeStopState.owner;
+  timeStopState.owner = null;
+  state.turn = owner === 'w' ? 'b' : 'w';
+  state.enPassant = null;
+  const key = getPositionKey(state);
+  positionCounts[key] = (positionCounts[key] || 0) + 1;
+
+  evaluateAfterTurn();
+}
+
+function forceResetTheWorld() {
+  clearInterval(timeStopState.intervalId);
+  timeStopState = { active: false, owner: null, movesLeft: 0, totalMs: 10000, endTime: 0, intervalId: null, lastTickSec: -1, frozenCaptures: [] };
+  playerMovesCount = { w: 0, b: 0 };
+  theWorldUsed = { w: false, b: false };
+  document.getElementById('timestop-hud').classList.remove('active');
+  document.getElementById('frozen-shards-layer').innerHTML = '';
+}
 
 /* =========================================================
    4. FULL CHESS ENGINE + DRAW RULES (50-MOVE, 3FOLD, INSUF)
@@ -1294,6 +1723,7 @@ function visualToBoard(vr, vc) { return { r: flipped ? 7 - vr : vr, c: flipped ?
 
 function newGame() {
   if (cutsceneActive) return;
+  forceResetTheWorld();
   clearInterval(clockTimer);
   state = {
     board: createInitialBoard(), turn: 'w',
@@ -1319,7 +1749,7 @@ function newGame() {
   setStatus('Ваш ход! Выберите фигуру или нажмите [R] для Road Roller.');
 }
 function changeMode() { if (!cutsceneActive) { mode = document.getElementById('mode-select').value; newGame(); } }
-function flipBoard() { if (!cutsceneActive) { flipped = !flipped; cancelTargeting(); updateModeHeaders(); renderBoard(); } }
+function flipBoard() { if (!cutsceneActive) { flipped = !flipped; cancelTargeting(); updateModeHeaders(); renderBoard(); repositionFrozenShards(); } }
 function toggleSound() {
   sfx.enabled = !sfx.enabled;
   document.getElementById('sound-btn').textContent = `Звук: ${sfx.enabled ? 'ВКЛ' : 'ВЫКЛ'}`;
@@ -1385,8 +1815,8 @@ function renderMoveList() {
     const last = i === moveHistory.length - 1;
     return `<div class="move-row">
       <div class="move-num">${i + 1}.</div>
-      <div class="move-cell${r.whiteRoller ? ' roller-move' : ''}${last && !r.black ? ' latest' : ''}">${r.white || ''}</div>
-      <div class="move-cell${r.blackRoller ? ' roller-move' : ''}${last && r.black ? ' latest' : ''}">${r.black || ''}</div>
+      <div class="move-cell${r.whiteRoller ? ' roller-move' : ''}${r.worldMove ? ' world-move' : ''}${last && !r.black ? ' latest' : ''}">${r.white || ''}</div>
+      <div class="move-cell${r.blackRoller ? ' roller-move' : ''}${r.worldMoveB ? ' world-move' : ''}${last && r.black ? ' latest' : ''}">${r.black || ''}</div>
     </div>`;
   }).join('');
   el.scrollTop = el.scrollHeight;
@@ -1433,33 +1863,39 @@ function renderBoard() {
     boardEl.appendChild(sq);
   }
 }
-function renderAll() { renderBoard(); renderClocks(); renderCaptured(); renderMoveList(); renderAbilityUI(); }
+function renderAll() { renderBoard(); renderClocks(); renderCaptured(); renderMoveList(); renderAbilityUI(); renderTheWorldUI(); repositionFrozenShards(); }
 function setStatus(msg, cls = '') {
   const el = document.getElementById('status-banner');
   el.textContent = msg; el.className = 'status-banner' + (cls ? ' ' + cls : '');
 }
 
 function executePlayerMove(move) {
-  const sBefore = cloneState(state);
-  const { next, captured } = applyMoveRaw(state, move);
-  const san = moveToSAN(sBefore, move, next);
-  if (captured) capturedBy[sBefore.turn].push(captured.type);
-  state = next;
-  lastMove = { fromR: move.fromR, fromC: move.fromC, toR: move.toR, toC: move.toC };
-  selectedSquare = null; legalForSelected = [];
-  if (sBefore.turn === 'w') moveHistory.push({ white: san });
-  else {
-    if (!moveHistory.length) moveHistory.push({ white: '...', black: san });
-    else moveHistory[moveHistory.length - 1].black = san;
+  const sBefore=cloneState(state);
+  const {next,captured}=applyMoveRaw(state,move);
+  const san=moveToSAN(sBefore,move,next);
+  playerMovesCount[sBefore.turn]++;
+  state=next;
+  lastMove={fromR:move.fromR,fromC:move.fromC,toR:move.toR,toC:move.toC};
+  selectedSquare=null;legalForSelected=[];
+  if(sBefore.turn==='w')moveHistory.push({white:san});
+  else {if(!moveHistory.length)moveHistory.push({white:'...',black:san});else moveHistory[moveHistory.length-1].black=san;}
+
+  if(timeStopState.active&&sBefore.turn===timeStopState.owner){
+    if(captured){spawnFrozenShatterOnSquare(move.toR,move.toC,captured);sfx.playFrozenHit();}
+    else sfx.playMove();
+    timeStopState.movesLeft--;
+    document.getElementById('ts-moves').textContent=Math.max(0,timeStopState.movesLeft);
+    const opp=sBefore.turn==='w'?'b':'w';
+    if(!findKing(state.board,opp)||timeStopState.movesLeft<=0){renderAll();setTimeout(()=>endTheWorldTimeStop(),260);return;}
+    state.turn=timeStopState.owner;state.enPassant=null;allLegalMoves=getLegalMoves(state,state.turn);renderAll();
+    setStatus(`THE WORLD! Осталось ходов: ${timeStopState.movesLeft}`,'targeting');return;
   }
-  const key = getPositionKey(state);
-  positionCounts[key] = (positionCounts[key] || 0) + 1;
-
-  if (isInCheck(state.board, state.turn)) sfx.playCheck();
-  else if (move.castle) sfx.playCastle();
-  else if (captured) sfx.playCapture();
+  if(captured)capturedBy[sBefore.turn].push(captured.type);
+  const key=getPositionKey(state);positionCounts[key]=(positionCounts[key]||0)+1;
+  if(isInCheck(state.board,state.turn))sfx.playCheck();
+  else if(move.castle)sfx.playCastle();
+  else if(captured)sfx.playCapture();
   else sfx.playMove();
-
   evaluateAfterTurn();
 }
 
@@ -1996,6 +2432,7 @@ function cleanupCutscene() {
   showBanner('banner-zawarudo', false);
   showBanner('banner-roadroller', false);
   showBanner('banner-wryyy', false);
+  renderTheWorldUI();
 
   const cam = document.getElementById('camera-rig');
   cam.style.transition = 'transform 0.5s ease';
@@ -2313,6 +2750,7 @@ async function confirmRoadRoller() {
       const key = getPositionKey(state);
       positionCounts[key] = (positionCounts[key] || 0) + 1;
       rollerApplied = true;
+    playerMovesCount[activeColor]++;
     }
 
     barTop.classList.remove('active'); barBot.classList.remove('active');
@@ -2350,10 +2788,12 @@ document.getElementById('chk-unlimited').addEventListener('change', renderAbilit
 window.addEventListener('keydown', (e) => {
   if (cutsceneActive) return;
   if (e.code === 'KeyR') toggleTargeting();
+  else if (e.code === 'KeyT') activateTheWorld();
   else if (e.key === 'Escape' && targetingMode !== 'idle') cancelTargeting();
   else if (e.key === 'Enter' && targetingMode === 'locked' && !document.getElementById('btn-confirm-go').disabled) confirmRoadRoller();
 });
 
+document.getElementById('chk-unlimited').addEventListener('change', () => { renderAbilityUI(); renderTheWorldUI(); });
 resizeCanvases();
 newGame();
 </script>
