@@ -637,7 +637,7 @@ body::before { content:""; position:fixed; inset:-20%; z-index:-1; pointer-event
 
           <div class="actor-layer" id="actor-layer">
             <div class="shadow-2x2" id="shadow-2x2"></div>
-            <div class="king-flyer" id="king-flyer"></div>
+            <div class="king-flyer" id="king-flyer"></div><div class="sp-arm-unit" id="sp-arm-unit"><img id="sp-arm-img" alt="Star Platinum arm"></div>
             <div class="roller-unit" id="roller-unit">
               <div class="roller-img-wrap">
                 <img class="roller-img" id="roller-img-el" alt="Road Roller" />
@@ -680,7 +680,7 @@ body::before { content:""; position:fixed; inset:-20%; z-index:-1; pointer-event
       <span style="font-size:12px;color:var(--text-muted);" id="turn-label">Ход белых</span>
     </div>
 
-    <div class="ability-card world-card" style="margin:12px 12px 0;">
+    <div class="ability-card world-card" id="card-tw" style="margin:12px 12px 0;">
       <div class="ability-top"><span class="ability-name">⏱ THE WORLD (ОСТАНОВКА ВРЕМЕНИ)</span><span class="ability-badge" id="world-badge">0 / 14</span></div>
       <button class="btn-the-world" id="btn-the-world" onclick="activateTheWorld()"><span>🌌</span><span id="btn-tw-text">THE WORLD (T)</span></button>
       <div class="world-stats"><div class="world-prog-track"><div class="world-prog-fill" id="world-prog-fill"></div></div><div id="world-calc-text">Ходов до разблокировки: 0/14 • Баллы: 0</div><div class="pts-legend"><span>♟=1</span><span>♞=2</span><span>♝=3</span><span>♜=4</span><span>♛=6</span></div></div>
@@ -710,8 +710,9 @@ body::before { content:""; position:fixed; inset:-20%; z-index:-1; pointer-event
       </div>
     </div>
 
+    <div class="ability-card sk-card star" id="card-sf" style="display:none"><div class="ability-top"><span class="ability-name">👆 STAR FINGER (Радиус 3)</span><span class="ability-badge" id="sf-badge">ГОТОВО (2)</span></div><button class="btn-sf" id="btn-sf" onclick="toggleStarFingerMode()">⚡ <span id="sf-txt">STAR FINGER (F)</span></button><div style="font-size:11px;color:#c8bfe8">Два пальца Стенда поражают выбранную вражескую фигуру.</div></div>
     <div class="controls-grid">
-      <button class="ctrl-btn primary" onclick="newGame()">Новая партия</button>
+      <button class="ctrl-btn primary" onclick="newGame()">Новая партия</button><button class="ctrl-btn" style="grid-column:span 2" onclick="openStandModal()">🎭 Выбрать Стенды (Игрок / Бот)</button>
       <select class="ctrl-select" id="mode-select" onchange="changeMode()">
         <option value="bot">Режим: Против Бота</option>
         <option value="pvp">Режим: 2 Игрока</option>
@@ -765,12 +766,14 @@ body::before { content:""; position:fixed; inset:-20%; z-index:-1; pointer-event
     ROAD ROLLEEEER!!
     <span class="jp-sub">ロードローラーだッ!!</span>
   </div>
+  <div class="jojo-banner jb-star" id="banner-starfinger">STAR FINGERRRR!!<span class="jp-sub">スターフィンガー!!</span></div>
   <div class="jojo-banner wryyy-text" id="banner-wryyy">
     WRYYYYYYYYYY!!
     <span class="jp-sub">ウリィィィィィィッ!!</span>
   </div>
 </div>
 
+<div class="modal-backdrop open" id="stand-modal"><div class="modal-card stand-modal-card"><h3 class="modal-title">🎭 ВЫБОР СТЕНДОВ</h3><p class="modal-sub">Выберите Стенд для себя и для бота.</p><div class="stand-cols"><div><div class="stand-col-title">Вы (Белые)</div><div class="stand-opt selected-dio" id="pick-w-dio" onclick="pickStand(&quot;w&quot;,&quot;dio&quot;)"><div class="stand-opt-name">🧛 DIO — THE WORLD</div><div class="stand-opt-desc">THE WORLD • Ножи • ROAD ROLLER</div></div><div class="stand-opt" id="pick-w-jotaro" onclick="pickStand(&quot;w&quot;,&quot;jotaro&quot;)"><div class="stand-opt-name">⭐ Джотаро — STAR PLATINUM</div><div class="stand-opt-desc">STAR FINGER • SP: THE WORLD</div></div></div><div><div class="stand-col-title">Бот / Чёрные</div><div class="stand-opt" id="pick-b-dio" onclick="pickStand(&quot;b&quot;,&quot;dio&quot;)"><div class="stand-opt-name">🧛 DIO — THE WORLD</div><div class="stand-opt-desc">THE WORLD • Ножи • ROAD ROLLER</div></div><div class="stand-opt selected-jotaro" id="pick-b-jotaro" onclick="pickStand(&quot;b&quot;,&quot;jotaro&quot;)"><div class="stand-opt-name">⭐ Джотаро — STAR PLATINUM</div><div class="stand-opt-desc">STAR FINGER • SP: THE WORLD</div></div></div></div><button class="ctrl-btn primary" style="width:100%;padding:12px" onclick="confirmStandSelect()">В БОЙ! ⚔</button></div></div>
 <!-- Promotion Modal -->
 <div class="modal-backdrop" id="promo-modal">
   <div class="modal-card">
