@@ -327,6 +327,13 @@ body.board-fullscreen .bstage{
     max-height:32vh;
   }
 }
+
+/* Fullscreen compatibility: native browser fullscreen + CSS fallback */
+html:fullscreen, html:fullscreen body{width:100%;min-height:100%;background:var(--bg)}
+body.board-fullscreen{width:100%;min-height:100vh;min-height:100dvh}
+body.board-fullscreen .shell{min-height:calc(100vh - 58px);min-height:calc(100dvh - 58px)}
+body.board-fullscreen .bstage{flex:0 0 var(--bsz)}
+body.board-fullscreen .sidebar{min-width:0}
 </style>
 </head>
 <body>
@@ -1155,19 +1162,46 @@ window.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&skillMode==='rr-lock'&&!document.getElementById('bgo').disabled)confirmRR();
 });
 
-function toggleBoardFullscreen(force){
-  const active = typeof force === 'boolean' ? force : !document.body.classList.contains('board-fullscreen');
-  document.body.classList.toggle('board-fullscreen', active);
+function syncBoardFullscreenUI(){
+  const active = document.body.classList.contains('board-fullscreen');
   const btn = document.getElementById('fullscreen-btn');
   if(btn){
     btn.setAttribute('aria-pressed', String(active));
     btn.textContent = active ? '✕ Выйти из полного экрана' : '⛶ На весь экран';
   }
-  requestAnimationFrame(()=>{resizeC();});
+  requestAnimationFrame(()=>{resizeC();requestAnimationFrame(resizeC);});
 }
+async function toggleBoardFullscreen(force){
+  const active = typeof force === 'boolean'
+    ? force
+    : !document.body.classList.contains('board-fullscreen');
+
+  if(active){
+    document.body.classList.add('board-fullscreen');
+    syncBoardFullscreenUI();
+    // Use the browser's real fullscreen mode where supported.
+    // CSS fullscreen remains as a fallback (e.g. browsers that block the API).
+    if(!document.fullscreenElement && document.documentElement.requestFullscreen){
+      try{await document.documentElement.requestFullscreen();}
+      catch(err){console.warn('Native fullscreen unavailable; using page fullscreen mode.',err);}
+    }
+  }else{
+    if(document.fullscreenElement && document.exitFullscreen){
+      try{await document.exitFullscreen();}
+      catch(err){console.warn('Could not exit native fullscreen.',err);}
+    }
+    document.body.classList.remove('board-fullscreen');
+    syncBoardFullscreenUI();
+  }
+}
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement) document.body.classList.remove('board-fullscreen');
+  syncBoardFullscreenUI();
+});
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape' && document.body.classList.contains('board-fullscreen')){
-    toggleBoardFullscreen(false);
+    // Native fullscreen is exited by the browser; this also handles CSS fallback.
+    if(!document.fullscreenElement) toggleBoardFullscreen(false);
   }
 });
 
