@@ -11,7 +11,7 @@ new vm.Script(scripts[0], { filename: 'index.html:inline-script' });
 
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
 for (const match of html.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)) {
-  assert(ids.has(match[1]), \`Missing DOM element #\${match[1]}\`);
+  assert(ids.has(match[1]), 'Missing DOM element #' + match[1]);
 }
 
 const image = html.match(/const EMBEDDED_ROLLER_IMG = "data:image\/webp;base64,([^"]+)"/);
@@ -26,14 +26,12 @@ for (const feature of [
   'function drawAnimeCracks', 'function spawnSmokeBurst', 'function spawnSparksAndDebris',
   'function spawnShockwave', 'function spawnKanji', 'function spawnMudaText',
   'function computeViewportCamera', 'playRoadRollerShout()', 'playWryyyShout()'
-]) assert(scripts[0].includes(feature), \`Expected feature is missing: \${feature}\`);
+]) assert(scripts[0].includes(feature), 'Expected feature is missing: ' + feature);
 
 const start = scripts[0].indexOf('const PIECE_VALUES');
 const end = scripts[0].indexOf('/* =========================================================\n   5. BOT AI');
 assert(start >= 0 && end > start, 'Could not isolate chess engine for rule tests.');
-const engine = scripts[0].slice(start, end) + \`
-globalThis.api = { createInitialBoard, getLegalMoves, applyMoveRaw };
-\`;
+const engine = scripts[0].slice(start, end) + '\nglobalThis.api = { createInitialBoard, getLegalMoves, applyMoveRaw };\n';
 const context = {};
 vm.runInNewContext(engine, context);
 const api = context.api;
