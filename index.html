@@ -223,6 +223,110 @@ body.board-fullscreen #fullscreen-btn{position:fixed;right:12px;bottom:12px;z-in
 .pbtn:hover{border-color:var(--grn)}.pbtn img,.pbtn svg{width:42px;height:42px;object-fit:contain}
 @media(max-width:980px){.shell{flex-direction:column;align-items:center;padding:8px}.sidebar{width:min(94vw,600px);max-height:none}}
 @media(max-width:640px){.stcols{grid-template-columns:1fr}}
+
+/* Layout refinement: centered board, Discord label above it, abilities stay visible */
+body{
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+}
+.site-topbar{
+  order:0;
+  flex:0 0 auto;
+  width:100%;
+  max-width:1250px;
+  min-height:48px;
+  padding:10px 16px 6px;
+}
+.shell{
+  order:1;
+  width:100%;
+  max-width:1250px;
+  margin:0 auto;
+  align-items:center;
+  justify-content:center;
+}
+.bcol{
+  margin-inline:auto;
+}
+.sidebar{
+  display:flex;
+  align-self:center;
+  max-height:calc(100vh - 28px);
+  overflow-y:auto;
+}
+body.board-fullscreen{
+  --bsz:min(68vh,58vw,560px);
+}
+body.board-fullscreen .shell{
+  display:grid;
+  grid-template-columns:minmax(0,var(--bsz)) minmax(260px,320px);
+  gap:18px;
+  width:100%;
+  max-width:1250px;
+  min-height:calc(100vh - 58px);
+  margin:0 auto;
+  padding:8px 14px;
+  align-items:center;
+  justify-content:center;
+}
+body.board-fullscreen .bcol{
+  width:var(--bsz);
+  max-width:var(--bsz);
+  margin:0;
+}
+body.board-fullscreen .sidebar{
+  display:flex;
+  width:100%;
+  max-height:calc(100vh - 78px);
+  overflow-y:auto;
+}
+body.board-fullscreen .bstage{
+  width:var(--bsz);
+  height:var(--bsz);
+}
+@media(max-width:980px){
+  .shell{
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+  }
+  .sidebar{
+    width:min(94vw,600px);
+    max-height:none;
+  }
+  body.board-fullscreen .shell{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px;
+    min-height:0;
+  }
+  body.board-fullscreen{
+    --bsz:min(76vw,58vh,520px);
+  }
+  body.board-fullscreen .sidebar{
+    display:flex;
+    width:min(94vw,600px);
+    max-height:34vh;
+  }
+}
+@media(max-width:640px){
+  .site-topbar{
+    min-height:42px;
+    padding:7px 8px 4px;
+  }
+  body.board-fullscreen{
+    --bsz:min(94vw,52vh,440px);
+  }
+  body.board-fullscreen .shell{
+    padding:4px;
+  }
+  body.board-fullscreen .sidebar{
+    max-height:32vh;
+  }
+}
 </style>
 </head>
 <body>
