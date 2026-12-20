@@ -998,3 +998,76 @@ async function confirmRR(){
       let cnt=0;
       for(const cl of fChk.cells){const p=state.board[cl.r][cl.c];if(p&&!(p.color===col&&p.type==='k')){capBy[p.color!==col?col:(p.color==='w'?'b':'w')].push(p.type);state.board[cl.r][cl.c]=null;cnt++}}
       state.board[kp.r][kp.c]=null;renderBoard();
+      kf.className='kfly';kf.innerHTML=pieceHTML(col,'k');kf.style.left=zcx+'px';kf.style.top=(zcy-sq*.45)+'px';kf.style.opacity='1';kf.style.transform='translate(-50%,-50%) scale(1.15)';kf.style.display='block';
+      const chosen=await waitRRLand(fChk.cells,col),lx=(chosen.vc+.5)*sq,ly=(chosen.vr+.5)*sq;
+      kf.style.transition='all .22s ease-in';kf.style.left=lx+'px';kf.style.top=ly+'px';kf.style.transform='translate(-50%,-50%) scale(1.05,.88)';await wait(220);
+      sfx.move();addWave(lx,ly,sq*1.35,'#ffd43b',5);addSparks(lx,ly,20,.9);kf.style.display='none';
+      state.board[chosen.r][chosen.c]={type:'k',color:col};
+      if(col==='w'){state.castling.wK=false;state.castling.wQ=false}else{state.castling.bK=false;state.castling.bQ=false}
+      if(state.board[7][7]?.type!=='r'||state.board[7][7]?.color!=='w')state.castling.wK=false;if(state.board[7][0]?.type!=='r'||state.board[7][0]?.color!=='w')state.castling.wQ=false;
+      if(state.board[0][7]?.type!=='r'||state.board[0][7]?.color!=='b')state.castling.bK=false;if(state.board[0][0]?.type!=='r'||state.board[0][0]?.color!=='b')state.castling.bQ=false;
+      state.enPassant=null;state.halfmove=0;movesSinceW[col]++;
+      const cs=fChk.cells.map(x=>x.c),rs=fChk.cells.map(x=>x.r),zLbl=`${FILES[Math.min(...cs)]}${8-Math.max(...rs)}-${FILES[Math.max(...cs)]}${8-Math.min(...rs)}`,lbl=`K⚡[${zLbl}]→${FILES[chosen.c]}${8-chosen.r}`;
+      if(col==='w')history.push({w:lbl,wc:'rr'});else history[history.length-1]?Object.assign(history[history.length-1],{b:lbl,bc:'rr'}):history.push({w:'...',b:lbl,bc:'rr'});
+      lastMove={fromR:kp.r,fromC:kp.c,toR:chosen.r,toC:chosen.c};selSq=null;legalSel=[];state.turn=col==='w'?'b':'w';posCounts[posKey(state)]=(posCounts[posKey(state)]||0)+1;
+    }
+    crkC.style.transition='opacity 3s';crkC.style.opacity='.22';
+  }catch(e){console.error(e)}finally{if(bk)bk.style.opacity='1';cleanupFX();evaluateAfterTurn()}
+}
+
+/* BOT ABILITY AI */
+async function tryBotAbility(){
+  if(gameOver||cutscene||state.turn!=='b'||tsState.active)return false;
+  const unl=document.getElementById('chk-unl').checked,bs=stands.b,kp=findKing(state.board,'b');if(!kp)return false;
+  const chk=inCheck(state.board,'b');
+  if((unl||movesSinceW.b>=WORLD_CD)&&!worldArmedFor&&!chk&&Math.random()<.32){
+    if(!unl)movesSinceW.b=0;worldArmedFor='b';state.turn='w';setStatus('⚠ Бот заряжает THE WORLD! Ваш следующий ход запустит остановку времени!','fx');evaluateAfterTurn();return true;
+  }
+  if(!chk){
+    const ts=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=state.board[r][c];if(p&&p.color==='w'&&Math.max(Math.abs(r-kp.r),Math.abs(c-kp.c))<=3)ts.push({r,c,v:PVAL[p.type]})}
+    ts.sort((a,b)=>b.v-a.v);const bt=ts[0];
+    if(bt&&bt.v>=300){
+      if(bs==='jotaro'&&(unl||charges.sf.b>0)&&Math.random()<.65){await execStarFinger('b',bt.r,bt.c);return true}
+      if(bs==='dio'&&(unl||charges.kn.b>0)&&!knifeFlight.active&&Math.random()<.6){await tryThrowKnives(bt.r,bt.c);return true}
+    }
+  }
+  if(bs==='dio'&&(unl||charges.rr.b>0)&&history.length>=8&&Math.random()<.35){
+    let bz=null,bsv=490;
+    for(let tvr=0;tvr<=6;tvr++)for(let tvc=0;tvc<=6;tvc++){const c=validateRR(tvr,tvc,'b');if(!c.valid)continue;let s=0;c.cells.forEach(cl=>{const p=state.board[cl.r][cl.c];if(p)s+=p.color==='w'?PVAL[p.type]:-PVAL[p.type]*.9});if(s>bsv){bsv=s;bz={tvr,tvc}}}
+    if(bz){lockedZone=bz;await confirmRR();return true}
+  }
+  return false;
+}
+
+document.getElementById('rimg').src=EMBEDDED_ROLLER_IMG;
+document.getElementById('rr-thumb').src=EMBEDDED_ROLLER_IMG;
+document.getElementById('sparm-img').src=EMBEDDED_SP_ARM_IMG;
+document.getElementById('chk-unl').addEventListener('change',renderSkills);
+window.addEventListener('keydown',e=>{
+  if(cutscene)return;
+  if(e.code==='KeyR')toggleRR();else if(e.code==='KeyT')armTheWorld();else if(e.code==='KeyK')toggleKnife();else if(e.code==='KeyF')toggleSF();
+  else if(e.code==='Space'&&tsState.active&&tsState.owner==='w'&&tsState.movesLeft<=0){e.preventDefault();endTheWorld()}
+  else if(e.key==='Escape')cancelSkill();
+  else if(e.key==='Enter'&&skillMode==='rr-lock'&&!document.getElementById('bgo').disabled)confirmRR();
+});
+
+function toggleBoardFullscreen(force){
+  const active = typeof force === 'boolean' ? force : !document.body.classList.contains('board-fullscreen');
+  document.body.classList.toggle('board-fullscreen', active);
+  const btn = document.getElementById('fullscreen-btn');
+  if(btn){
+    btn.setAttribute('aria-pressed', String(active));
+    btn.textContent = active ? '✕ Выйти из полного экрана' : '⛶ На весь экран';
+  }
+  requestAnimationFrame(()=>{resizeC();});
+}
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && document.body.classList.contains('board-fullscreen')){
+    toggleBoardFullscreen(false);
+  }
+});
+
+resizeC();newGame();
+</script>
+</body>
+</html>
