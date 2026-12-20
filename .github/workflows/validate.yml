@@ -1,46 +1,20 @@
-name: Validate JOJO Chess
+name: Validate JoJo Road Roller Chess
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
-  javascript-syntax:
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Parse game JavaScript
-        run: node --check game.js
-      - name: Parse audio JavaScript
-        run: node --check audio.js
-      - name: Install browser smoke-test dependency
-        run: |
-          npm init -y
-          npm install --no-save jsdom@22
-      - name: Download pinned chess.js engine
-        run: curl --fail --silent --show-error --location https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js --output /tmp/chess.min.js
-      - name: Run browser DOM smoke tests
+      - name: Validate standalone game and chess rules
         run: node smoke-test.cjs
-      - name: Check HTML script blocks
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const vm = require('node:vm');
-          const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
-            .map(match => match[1])
-            .filter(source => source.trim().length > 0);
-          scripts.forEach((source, index) => {
-            new vm.Script(source, { filename: `index.html:inline-script-${index + 1}` });
-          });
-          console.log(`HTML inline script blocks checked: ${scripts.length}.`);
-          NODE
