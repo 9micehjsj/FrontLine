@@ -560,6 +560,30 @@
 .world-stats{font-size:11px;color:#cfc6ea;display:flex;flex-direction:column;gap:4px}.world-prog-track{width:100%;height:5px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden}.world-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#845ef7,#ffd43b);transition:width .25s}.pts-legend{font-size:10.5px;color:#9c92ba;display:flex;justify-content:space-between}
 .frozen-shards-layer{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}.frozen-shatter-wrap{position:absolute;width:12.5%;height:12.5%;pointer-events:none}.shatter-shard{position:absolute;inset:4%;transition:transform .22s cubic-bezier(.16,1,.3,1),opacity .25s ease;filter:drop-shadow(0 0 6px rgba(177,151,252,.95)) drop-shadow(0 2px 3px rgba(0,0,0,.65))}.shatter-shard img,.shatter-shard svg{width:100%;height:100%;object-fit:contain}.move-cell.world-move{color:#d0bfff;font-weight:800}
 
+
+/* === УЛУЧШЕННАЯ ГРАФИКА АРЕНЫ, СКИЛЛОВ И ЭФФЕКТОВ (ШАХМАТЫ НЕ ТРОНУТЫ) === */
+body::before { content:""; position:fixed; inset:-20%; z-index:-1; pointer-events:none; background:radial-gradient(circle at 20% 25%,rgba(151,117,250,.18),transparent 40%),radial-gradient(circle at 80% 75%,rgba(255,59,92,.14),transparent 42%),radial-gradient(circle at 50% 50%,rgba(255,212,59,.07),transparent 55%); animation:bgDrift 12s ease-in-out infinite alternate; }
+@keyframes bgDrift { from { transform:translate(0,0) scale(1); } to { transform:translate(-2%,2%) scale(1.06); } }
+.sk-card { position:relative; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 20px rgba(0,0,0,.3); transition:border-color .25s,transform .2s,box-shadow .25s; }
+.sk-card:hover { transform:translateY(-1px); }
+.sk-card.world:not(.is-used) { box-shadow:0 0 18px rgba(151,117,250,.22); }
+.sk-card.knife:not(.is-used) { box-shadow:0 0 18px rgba(255,59,92,.22); }
+.sk-card.roller:not(.is-used) { box-shadow:0 0 18px rgba(255,212,59,.2); }
+.sk-btn.btn-locked { background:#3b232a!important; color:#ff9aa9!important; border:1px solid rgba(255,59,92,.45); }
+.king-afterimage { position:absolute; pointer-events:none; z-index:26; transform:translate(-50%,-50%); filter:hue-rotate(250deg) saturate(1.8) drop-shadow(0 0 14px #b197fc); opacity:.68; transition:opacity .28s ease,transform .28s ease; }
+.king-afterimage.crimson { filter:drop-shadow(0 0 14px #ff3b5c) brightness(1.2); }
+.king-afterimage img,.king-afterimage svg { width:100%;height:100%;object-fit:contain; }
+.rr-landing-layer { position:absolute; inset:0; pointer-events:none; z-index:42; display:none; }
+.rr-landing-layer.on { display:block;pointer-events:auto; }
+.rr-land-cell { position:absolute;width:12.5%;height:12.5%;display:flex;align-items:center;justify-content:center;border:3px solid var(--gold);background:radial-gradient(circle,rgba(255,212,59,.48),rgba(255,140,0,.24));box-shadow:inset 0 0 18px rgba(255,230,100,.7),0 0 16px rgba(255,212,59,.8);cursor:pointer;transition:transform .12s,filter .12s;animation:landPulse .7s infinite alternate; }
+.rr-land-cell:hover { transform:scale(1.06);filter:brightness(1.25);z-index:2; }
+.rr-land-cell.bad { border-color:#ff4d4f;background:rgba(160,20,20,.45);box-shadow:inset 0 0 12px rgba(255,50,50,.6);cursor:not-allowed;animation:none; }
+.rr-land-tag { font-family:Impact,sans-serif;font-size:11px;letter-spacing:.5px;color:#fff;background:rgba(16,12,24,.84);padding:2px 6px;border-radius:4px;text-shadow:0 1px 3px #000; }
+@keyframes landPulse { from { opacity:.82; } to { opacity:1; } }
+.ts-wave.on { box-shadow:inset 0 0 90px rgba(151,117,250,.42); }
+.clock-gears.on g { transform-origin:600px 400px;animation:gearSpin 18s linear infinite; }
+@keyframes gearSpin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+
 </style>
 </head>
 <body>
@@ -595,6 +619,7 @@
         <div class="board-wrapper" id="board-wrapper">
           <div class="board" id="board"></div>
           <div class="frozen-shards-layer" id="frozen-shards-layer"></div>
+          <div class="rr-landing-layer" id="rr-landing-layer"></div>
           <canvas id="cracks-canvas"></canvas>
 
           <div class="target-2x2" id="target-2x2">
@@ -2248,6 +2273,34 @@ function drawPieceCrackSVG(svgEl, stage) {
   ];
   svgEl.innerHTML = paths.slice(0, Math.min(4, stage)).join('');
 }
+
+function spawnKingAfterimage(x,y,sz,color,rotDeg,isCrimson=false) {
+  const lay=document.querySelector('.actor-layer');
+  if(!lay) return;
+  const gh=document.createElement('div');
+  gh.className='king-afterimage'+(isCrimson?' crimson':'');
+  gh.style.width=sz*.94+'px'; gh.style.height=sz*.94+'px';
+  gh.style.left=x+'px'; gh.style.top=y+'px';
+  gh.style.transform=`translate(-50%,-50%) rotate(${rotDeg}deg) scale(1.12)`;
+  gh.innerHTML=pieceHTML(color,'k'); lay.appendChild(gh);
+  requestAnimationFrame(()=>{gh.style.opacity='0';gh.style.transform=`translate(-50%,-50%) rotate(${rotDeg}deg) scale(1.32)`;});
+  setTimeout(()=>gh.remove(),300);
+}
+function drawAnimeLightning(ctx,x1,y1,x2,y2,col='#ffd43b') {
+  if(!ctx) return;
+  ctx.save();ctx.beginPath();ctx.moveTo(x1,y1);
+  const segs=6;
+  for(let i=1;i<segs;i++){const t=i/segs,jx=(Math.random()-.5)*26,jy=(Math.random()-.5)*26;ctx.lineTo(x1+(x2-x1)*t+jx,y1+(y2-y1)*t+jy);}
+  ctx.lineTo(x2,y2);ctx.strokeStyle=col;ctx.lineWidth=4;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();ctx.restore();
+}
+function drawBloodSplatOnBoard(cx,cy,sq) {
+  cracksCtx.save();cracksCanvas.style.transition='none';cracksCanvas.style.opacity='1';
+  for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,d=Math.random()*sq*.45,r=3+Math.random()*(sq*.16);cracksCtx.beginPath();cracksCtx.ellipse(cx+Math.cos(a)*d,cy+Math.sin(a)*d,r*1.25,r*.85,a,0,Math.PI*2);cracksCtx.fillStyle=i%2===0?'rgba(185,10,32,.78)':'rgba(115,0,18,.82)';cracksCtx.fill();}
+  cracksCtx.restore();
+  setTimeout(()=>{cracksCanvas.style.transition='opacity 3.5s ease';cracksCanvas.style.opacity='.18';},900);
+}
+
 function spawnSmokeBurst(bx, by, count, spread, spdS = 1, tint = 'warm') {
   const ox = bx + 150, oy = by + 150;
   const pal = tint === 'mega' ? ['#f4e9d8','#c8b8d4','#7a688a','#ffd480'] : ['#ebe4da','#bdb4a8','#7d757a','#ffe6a8'];
