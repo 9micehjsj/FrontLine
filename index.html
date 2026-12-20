@@ -2083,6 +2083,7 @@ function selectPromo(t) {
    ========================================================= */
 function toggleTargeting() {
   if (gameOver || cutsceneActive || (mode === 'bot' && state.turn !== 'w')) return;
+  if (stands[mode === 'bot' ? 'w' : state.turn] !== 'dio') { setStatus('ROAD ROLLER доступен только Стенду DIO.','fx'); return; }
   const unl = document.getElementById('chk-unlimited').checked;
   if (!unl && rollerCharges[state.turn] <= 0) return;
   if (targetingMode !== 'idle') { cancelTargeting(); return; }
